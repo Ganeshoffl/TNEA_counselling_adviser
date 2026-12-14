@@ -9,7 +9,7 @@
 
 export const COMMUNITIES = ['OC', 'BC', 'BCM', 'MBC', 'SC', 'SCA', 'ST']
 export const ROUNDS_WITH_OFFICIAL_DATA = [1, 2, 3]
-export const SUPPORTED_ROUNDS = [1, 2, 3, 4]
+export const SUPPORTED_ROUNDS = [1, 2, 3]
 
 // Vite injects import.meta.env; plain Node (used by the parity harness) does not,
 // so this is read defensively rather than assumed.
@@ -68,7 +68,8 @@ class DataStore {
    * seat in `targetRound`. Preference order matches the Python implementation:
    *   1. the same round, when TNEA published it;
    *   2. otherwise the latest earlier round, since closing ranks drift weaker;
-   *   3. otherwise the earliest later round.
+   *   3. otherwise no evidence is used — the app does NOT fall back to a later
+   *      round (requirement C6: never substitute later-round cutoffs).
    */
   referenceCutoff(collegeCode, branchCode, community, targetRound) {
     const byRound = this.cutoffs[lookupKey(collegeCode, branchCode, community)]
@@ -83,8 +84,9 @@ class DataStore {
       const r = Math.max(...earlier)
       return [byRound[String(r)], r]
     }
-    const r = Math.min(...rounds)
-    return [byRound[String(r)], r]
+    // No same-round or earlier evidence available — do NOT use future
+    // round cutoff data as a substitute (requirement C6).
+    return [null, null]
   }
 
   /** Seats available going INTO the given round, or null when not published. */

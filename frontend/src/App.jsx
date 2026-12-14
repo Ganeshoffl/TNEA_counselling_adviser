@@ -4,6 +4,7 @@ import StudentForm from './components/StudentForm'
 import OptionCard from './components/OptionCard'
 import VerdictCard from './components/VerdictCard'
 import CurrentAllotment from './components/CurrentAllotment'
+import ConfirmationOptions from './components/ConfirmationOptions'
 import DataTransparency from './components/DataTransparency'
 
 const MODES = ['safe', 'optimal', 'risk']
@@ -95,18 +96,23 @@ export default function App() {
               </p>
               <h3>The three modes</h3>
               <p style={{ color: 'var(--muted)', fontSize: '0.88rem' }}>
-                These are not invented labels. They map onto the confirmation options the
-                Directorate of Technical Education actually offers:
+                Safe / Optimal / Risk / Stay are this tool’s advisory labels,
+                not official TNEA confirmation options. The official confirmation
+                options are listed separately below.
               </p>
               <ul className="legend" style={{ paddingLeft: 18 }}>
                 <li>
                   <strong style={{ color: 'var(--safe)' }}>Safe</strong> — high-probability upgrades
-                  through <em>Accept and Upward</em>. The procedure confirms your existing allotment
-                  if no better choice arrives, so your current seat is a floor.
+                  through <em>Accept and Upward</em>. Retention of your current
+                  seat is conditional: under Accept and Upward the previously
+                  allotted choice is kept only if you report to the TFC and pay
+                  the necessary fee; otherwise the allotment is cancelled and
+                  you lose the seat.
                 </li>
                 <li>
                   <strong style={{ color: 'var(--optimal)' }}>Optimal</strong> — best expected value,
-                  also through <em>Accept and Upward</em>.
+                  also through <em>Accept and Upward</em>. Retention is
+                  conditional on TFC reporting and fee payment, as above.
                 </li>
                 <li>
                   <strong style={{ color: 'var(--risk)' }}>Risk</strong> — high-quality stretch
@@ -164,8 +170,19 @@ export default function App() {
 
                     {active.options.length === 0 ? (
                       <div className="empty">
-                        Nothing falls in this probability band for your rank, community and round.
-                        That is a real result, not a gap in the data.
+                        Nothing falls in this probability band for your rank,
+                        community and round.
+                        {result.warnings?.length > 0 && (
+                          <p
+                            style={{
+                              fontSize: '0.85rem',
+                              color: 'var(--muted)',
+                              marginTop: 6,
+                            }}
+                          >
+                            {result.warnings[0]}
+                          </p>
+                        )}
                       </div>
                     ) : (
                       active.options.map((option, index) => (
@@ -179,6 +196,12 @@ export default function App() {
                   </>
                 )}
               </div>
+
+              <ConfirmationOptions
+                hasAllotment={Boolean(result.current_allotment?.known)}
+                currentRound={result.input?.current_round ?? null}
+                compact={false}
+              />
 
               {result.unscored_available_options?.option_count > 0 && (
                 <div className="card">

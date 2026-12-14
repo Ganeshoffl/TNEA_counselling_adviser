@@ -171,3 +171,93 @@ dl.kv dd { margin: 0; }
 .legend li { margin-bottom: 7px; }
 
 footer.fine { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--dim); font-size: 0.8rem; }
+
+/* ---------- choice order input ---------- */
+.choice-order-card .choice-order-rank {
+  width: 22px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.choice-order-list {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  background: var(--bg);
+}
+.choice-order-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.choice-order-item .choice-order-text {
+  flex: 1;
+  line-height: 1.3;
+}
+.choice-order-item .choice-order-text br + span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ---------- official confirmation options ---------- */
+.confirmation-options { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 14px; }
+.confirmation-options h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
+.confirmation-options .option-list { margin: 8px 0 0; padding-left: 0; list-style: none; }
+.confirmation-options .option-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--surface-2);
+  page-break-inside: avoid;
+}
+.confirmation-options .option-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.confirmation-options .option-id {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-right: 6px;
+}
+.confirmation-options .option-label {
+  font-weight: 650;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+.confirmation-options .option-state {
+  font-size: 0.72rem;
+  color: var(--optimal);
+  margin-left: auto;
+}
+.confirmation-options .option-consequence {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+.confirmation-options .option-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0;
+  font-size: 0.78rem;
+}
+.confirmation-options .option-meta dt { color: var(--dim); }
+.confirmation-options .option-meta dd { margin: 0; color: var(--text); }
+.confirmation-options .source-link { color: var(--optimal); text-decoration: underline; font-size: 0.78rem; }
+.confirmation-options .option-meta .uncertainty { color: #fbbf24; font-size: 0.76rem; margin-top: 2px; }
+.confirmation-options .uncertainty::before { content: '⚠ '; }
+
+.confirmation-options .callout { margin-top: 10px; }

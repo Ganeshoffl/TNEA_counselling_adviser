@@ -16,6 +16,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .data_store import COMMUNITIES, ROUNDS_WITH_OFFICIAL_DATA, SUPPORTED_ROUNDS, get_store
+from .confirmation_options import (
+    CONFIRMATION_OPTIONS,
+    STATE_HAS_ALLOTMENT,
+    STATE_NO_ALLOTMENT,
+    applicable_options,
+)
 from .engine import MODE_DEFINITIONS, recommend
 from .models import MetaResponse, RecommendRequest
 from .scoring import WEIGHTS, score_college
@@ -71,9 +77,51 @@ def modes() -> dict[str, Any]:
     return {
         "modes": MODE_DEFINITIONS,
         "note": (
-            "The three modes map onto the confirmation options published in the "
-            "official TNEA counselling procedure, so the downside of each is the "
-            "downside the procedure actually defines."
+            "Safe / Optimal / Risk / Stay are this tool’s advisory labels, not "
+            "official TNEA confirmation options. The official confirmation options "
+            "are published separately by the TNEA counselling procedure (item 10). "
+            "The downside of each advisory mode reflects the conditional retention "
+            "rules defined in the procedure."
+        ),
+    }
+
+
+@app.get("/api/confirmation-options")
+def confirmation_options(
+    has_allotment: bool = Query(
+        False,
+        description="Whether the candidate currently holds a TNEA allotment.",
+    ),
+    current_round: int | None = Query(
+        None,
+        description=f"The counselling round being chosen for. One of {SUPPORTED_ROUNDS}.",
+    ),
+) -> dict[str, Any]:
+    """Read-only list of the official TNEA seat-confirmation options applicable to
+    the candidate's state and round.
+
+    Stateless and persistence-free: it only filters the published option reference
+    data. The static frontend carries its own copy of this data and works without
+    a backend; this endpoint exists for programmatic API consumers.
+    """
+    if current_round is not None and current_round not in SUPPORTED_ROUNDS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"current_round must be one of {SUPPORTED_ROUNDS}",
+        )
+    opts = applicable_options(has_allotment, current_round)
+    state = STATE_HAS_ALLOTMENT if has_allotment else STATE_NO_ALLOTMENT
+    return {
+        "candidate_state": state,
+        "current_round": current_round,
+        "options": opts,
+        "option_count": len(opts),
+        "note": (
+            "These are the official TNEA seat-confirmation options from the 2026 "
+            "counselling procedure (item 10). They are reference information, not "
+            "a recommendation from this tool. Round-3 decline consequences are not "
+            "stated by the published procedure and are marked uncertain on each "
+            "affected option."
         ),
     }
 
@@ -136,6 +184,11 @@ def college_detail(college_code: int) -> dict[str, Any]:
 
 @app.post("/api/recommend")
 def recommend_endpoint(payload: RecommendRequest) -> dict[str, Any]:
+    choice_order = (
+        [(p.college_code, p.branch_code) for p in payload.choice_order]
+        if payload.choice_order is not None
+        else None
+    )
     return recommend(
         cutoff_mark=payload.cutoff_mark,
         rank=payload.rank,
@@ -144,6 +197,7 @@ def recommend_endpoint(payload: RecommendRequest) -> dict[str, Any]:
         current_college_code=payload.current_college_code,
         current_branch_code=payload.current_branch_code,
         branches=payload.branches,
+        choice_order=choice_order,
         limit=payload.limit,
     )
 

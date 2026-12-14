@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import ChoiceOrderInput from './ChoiceOrderInput'
 
 export default function StudentForm({ meta, branches, colleges, loading, onSubmit }) {
   const [form, setForm] = useState({
@@ -9,6 +10,7 @@ export default function StudentForm({ meta, branches, colleges, loading, onSubmi
     current_college_code: '',
     current_branch_code: '',
   })
+  const [choiceOrder, setChoiceOrder] = useState([])
   const [collegeQuery, setCollegeQuery] = useState('')
   const [error, setError] = useState(null)
 
@@ -52,6 +54,22 @@ export default function StudentForm({ meta, branches, colleges, loading, onSubmi
       return
     }
 
+    // If a choice order is submitted for an allotted candidate, the current
+    // allotment must appear in the list so upward movement can be judged.
+    if (
+      form.current_college_code &&
+      form.current_branch_code &&
+      choiceOrder.length > 0 &&
+      !choiceOrder.some(
+        (p) =>
+          p.college_code === Number(form.current_college_code) &&
+          p.branch_code === String(form.current_branch_code).toUpperCase()
+      )
+    ) {
+      setError('Your current allotment must be included in your choice order.')
+      return
+    }
+
     onSubmit({
       cutoff_mark: cutoff,
       rank,
@@ -59,6 +77,7 @@ export default function StudentForm({ meta, branches, colleges, loading, onSubmi
       current_round: Number(form.current_round),
       current_college_code: form.current_college_code ? Number(form.current_college_code) : null,
       current_branch_code: form.current_branch_code || null,
+      choice_order: choiceOrder.length > 0 ? choiceOrder : null,
       limit: 10,
     })
   }
@@ -80,6 +99,11 @@ export default function StudentForm({ meta, branches, colleges, loading, onSubmi
             value={form.cutoff_mark}
             onChange={set('cutoff_mark')}
           />
+          <span className="hint">
+            Informational only: your TNEA rank (not the cutoff mark) drives the
+            admission-probability model. The cutoff mark is echoed back for your
+            reference.
+          </span>
         </div>
         <div className="field">
           <label htmlFor="rank">TNEA rank</label>
@@ -107,14 +131,11 @@ export default function StudentForm({ meta, branches, colleges, loading, onSubmi
         <div className="field">
           <label htmlFor="round">Counselling round</label>
           <select id="round" value={form.current_round} onChange={set('current_round')}>
-            {(meta?.supported_rounds || [1, 2, 3, 4]).map((r) => {
-              const official = (meta?.rounds_with_official_data || []).includes(r)
-              return (
-                <option key={r} value={r}>
-                  Round {r}{official ? '' : ' (simulated)'}
-                </option>
-              )
-            })}
+            {(meta?.supported_rounds || [1, 2, 3]).map((r) => (
+              <option key={r} value={r}>
+                Round {r}
+              </option>
+            ))}
           </select>
           <div className="hint">
             The round you are choosing for.
@@ -185,6 +206,16 @@ export default function StudentForm({ meta, branches, colleges, loading, onSubmi
           </div>
         </>
       )}
+
+      <ChoiceOrderInput
+        colleges={colleges}
+        branches={branches}
+        currentCollegeCode={
+          form.current_college_code ? Number(form.current_college_code) : null
+        }
+        currentBranchCode={form.current_branch_code || null}
+        onChange={setChoiceOrder}
+      />
 
       {error && <div className="callout error" style={{ marginBottom: 12 }}>{error}</div>}
 

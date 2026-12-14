@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Build the trimmed, static data bundle that the browser-only build of the app uses.
+Build the trimmed, static data bundle that the browser-only app uses.
 
 Why a separate bundle
----------------------
+--------------------
 The full dataset is ~7.8 MB, which is fine for a server but wasteful to ship to a
 phone. Only the 40 colleges that have verifiable NIRF standing can ever be
 recommended, so cutoff and vacancy rows for the other 382 are dead weight. A
@@ -122,8 +122,6 @@ def main() -> int:
             before["2"] = after[1]
         if 2 in after:
             before["3"] = after[2]
-        if 3 in after:
-            before["4"] = after[3]
         if before:
             seats_before[k] = before
 

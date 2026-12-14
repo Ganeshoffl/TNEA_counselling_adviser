@@ -22,9 +22,9 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 COMMUNITIES = ["OC", "BC", "BCM", "MBC", "SC", "SCA", "ST"]
 
 # The official TNEA 2026 general academic counselling published three rounds.
-# Round 4 is offered by this tool as a forward-looking simulation only.
+
 ROUNDS_WITH_OFFICIAL_DATA = [1, 2, 3]
-SUPPORTED_ROUNDS = [1, 2, 3, 4]
+SUPPORTED_ROUNDS = [1, 2, 3]
 
 
 def _percentile_bounds(values: list[float], low: float = 0.05, high: float = 0.95) -> tuple[float, float]:
@@ -112,7 +112,8 @@ class DataStore:
              evidence is the strongest signal available);
           2. otherwise the latest earlier round, because closing ranks drift to
              larger (weaker) values as rounds progress;
-          3. otherwise the earliest later round.
+          3. otherwise no evidence is used — the app does NOT fall back to a later
+             round (requirement C6: never substitute later-round cutoffs).
         The round actually used is returned so the UI can state it.
         """
         by_round = self.cutoffs.get((college, branch, community))
@@ -124,8 +125,9 @@ class DataStore:
         if earlier:
             r = max(earlier)
             return by_round[r], r
-        r = min(by_round)
-        return by_round[r], r
+        # No same-round or earlier evidence available — do NOT use future
+        # round cutoff data as a substitute (requirement C6).
+        return None, None
 
 
 def _nirf_position(college: dict) -> float | None:
@@ -226,8 +228,6 @@ def get_store() -> DataStore:
             seats_before[key][2] = after[1]
         if 2 in after:
             seats_before[key][3] = after[2]
-        if 3 in after:
-            seats_before[key][4] = after[3]
     store.seats_before_round = dict(seats_before)
 
     # Normalisation bounds over the recommendable cohort only.

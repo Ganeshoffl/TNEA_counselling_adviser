@@ -37,9 +37,9 @@ export async function getModes() {
   return {
     modes: MODE_DEFINITIONS,
     note:
-      'The three modes map onto the confirmation options published in the official ' +
-      'TNEA counselling procedure, so the downside of each is the downside the ' +
-      'procedure actually defines.',
+      'Safe / Optimal / Risk / Stay are this tool’s advisory labels, not ' +
+      'official TNEA confirmation options. The official confirmation options ' +
+      'are published separately by the TNEA counselling procedure (item 10).',
   }
 }
 

@@ -4,6 +4,7 @@ const ACTION_LABEL = {
   move_up_with_risk: 'Gamble',
   pursue: 'Pursue',
   compare_not_possible: 'Cannot compare',
+  no_allotment: 'No allotment',
 }
 
 export default function VerdictCard({ mode, verdict, definition }) {
@@ -65,9 +66,16 @@ export default function VerdictCard({ mode, verdict, definition }) {
 
       <div className="mechanism">
         <div>
-          Official TNEA route: <code>{verdict.tnea_mechanism}</code>
+          Advisory route: <code>{verdict.tnea_mechanism}</code>
         </div>
-        <div style={{ marginTop: 5 }}>{definition.downside}</div>
+        <div style={{ marginTop: 5 }}>
+          {verdict.downside || definition.downside}
+        </div>
+        <div style={{ marginTop: 5, fontSize: '0.82rem', color: 'var(--dim)' }}>
+          Safe / Optimal / Risk / Stay are this tool’s advisory recommendations,
+          not official TNEA confirmation actions. The official confirmation
+          options are listed separately.
+        </div>
       </div>
     </div>
   )

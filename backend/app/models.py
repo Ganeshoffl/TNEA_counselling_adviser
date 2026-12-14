@@ -9,6 +9,13 @@ from pydantic import BaseModel, Field, field_validator
 from .data_store import COMMUNITIES, SUPPORTED_ROUNDS
 
 
+class ChoicePreference(BaseModel):
+    """A single college-branch preference in the student's submitted choice order."""
+
+    college_code: int = Field(..., description="Official TNEA college code of this preference.")
+    branch_code: str = Field(..., description="Official TNEA branch code of this preference.")
+
+
 class RecommendRequest(BaseModel):
     cutoff_mark: float = Field(
         ...,
@@ -26,6 +33,11 @@ class RecommendRequest(BaseModel):
     )
     current_branch_code: str | None = Field(
         None, description="Official TNEA branch code of your current allotment, if you have one."
+    )
+    choice_order: list[ChoicePreference] | None = Field(
+        None,
+        description="Ordered list of college-branch preferences submitted by the student. "
+        "Upward movement may only target choices ranked above the current allotment.",
     )
     branches: list[str] | None = Field(
         None, description="Optional list of branch codes to restrict suggestions to."
@@ -58,6 +70,26 @@ class RecommendRequest(BaseModel):
         if not value:
             return None
         return [v.strip().upper() for v in value if v and v.strip()]
+
+    @field_validator("choice_order")
+    @classmethod
+    def _choice_order_valid(
+        cls, value: list[ChoicePreference] | None
+    ) -> list[ChoicePreference] | None:
+        # Keep None (not submitted) distinct from [] (submitted but empty); the
+        # engine treats them differently for upward-reachability purposes.
+        if value is None:
+            return None
+        seen = set()
+        for pref in value:
+            key = (pref.college_code, pref.branch_code.strip().upper())
+            if key in seen:
+                raise ValueError(
+                    f"Duplicate choice preference: college {pref.college_code}, branch {pref.branch_code}"
+                )
+            seen.add(key)
+            pref.branch_code = pref.branch_code.strip().upper()
+        return value
 
 
 class CollegeSummary(BaseModel):
