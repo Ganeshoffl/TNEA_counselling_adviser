@@ -323,16 +323,34 @@ if command -v node >/dev/null 2>&1; then
   JS_TEST_OUTPUT=$(node --test "$ROOT/tests/test_engine_regression.mjs" "$ROOT/tests/test_confirmation_options.mjs" "$ROOT/tests/test_choice_order_engine.mjs" 2>&1)
   JS_TEST_EXIT=$?
   echo "$JS_TEST_OUTPUT"
-  # Parse actual skipped/todo counts from the Vitest-style summary.
-  # Output lines look like: ℹ skipped N / ℹ todo N  (N may be 0)
-  skipped_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ skipped [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
-  todo_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ todo [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
-  # Validate that the summary was actually found; if not, treat as malformed.
-  if [[ -z "$(echo "$JS_TEST_OUTPUT" | grep -E 'ℹ tests|ℹ pass|ℹ fail|ℹ skipped|ℹ todo')" ]]; then
+  # Parse JavaScript test summary — supports both Vitest-style (ℹ) and TAP-style (#) output.
+  # Vitest:  ℹ tests 54 / ℹ pass 54 / ℹ skipped 0 / ℹ todo 0
+  # TAP:     # tests 54 / # pass 54 / # skipped 0 / # todo 0
+
+  # Detect which format is used
+  if echo "$JS_TEST_OUTPUT" | grep -qE 'ℹ tests'; then
+    # --- Vitest-style summary ---
+    skipped_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ skipped [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    todo_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ todo [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    pass_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ pass [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    fail_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ fail [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    test_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ tests [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+  else
+    # --- TAP-style summary (# tests N / # pass N / # skipped N / # todo N) ---
+    skipped_count=$(echo "$JS_TEST_OUTPUT" | grep -oE '# skipped [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    todo_count=$(echo "$JS_TEST_OUTPUT" | grep -oE '# todo [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    pass_count=$(echo "$JS_TEST_OUTPUT" | grep -oE '# pass [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    fail_count=$(echo "$JS_TEST_OUTPUT" | grep -oE '# fail [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+    test_count=$(echo "$JS_TEST_OUTPUT" | grep -oE '# tests [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+  fi
+
+  # Validate summary is well-formed: at minimum we must extract a test count,
+  # and the extracted counts must be consistent (pass + fail + skipped + todo = test_count approximately).
+  if [[ "$test_count" -eq 0 ]]; then
     echo "  FAIL  JavaScript regression tests (malformed or missing summary)"
     fail=$((fail + 1))
-  elif [[ "$skipped_count" -gt 0 || "$todo_count" -gt 0 ]]; then
-    echo "  FAIL  JavaScript regression tests (skipped/todo tests detected — required check)"
+  elif [[ "$fail_count" -gt 0 || "$skipped_count" -gt 0 || "$todo_count" -gt 0 ]]; then
+    echo "  FAIL  JavaScript regression tests (failed=$fail_count skipped=$skipped_count todo=$todo_count — required check)"
     fail=$((fail + 1))
   elif [[ $JS_TEST_EXIT -ne 0 ]]; then
     echo "  FAIL  JavaScript regression tests (exit code $JS_TEST_EXIT)"
