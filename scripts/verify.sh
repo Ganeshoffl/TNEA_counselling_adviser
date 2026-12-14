@@ -1,26 +1,52 @@
 #!/usr/bin/env bash
 # End-to-end verification: boots the API, exercises every endpoint, checks the
-# engine against the raw official figures, then shuts the server down.
+# engine against the raw official figures, runs the permanent regression test
+# suites (Python + JavaScript), asserts Python/JS parity, then shuts down.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PY="${PYTHON:-$ROOT/.venv/bin/python}"
+PY="${PYTHON:-python}"
+if ! command -v "$PY" >/dev/null 2>&1; then
+  PY="$ROOT/.venv/bin/python"
+fi
 PORT="${API_PORT:-8000}"
 BASE="http://127.0.0.1:${PORT}"
-LOG=/tmp/tnea-verify.log
+LOG="$ROOT/tnea-verify.log"
+REC_OUT="$ROOT/tnea-rec.json"
 
 pass=0
 fail=0
+skip=0
 
 check() {
   local label="$1" condition="$2"
   if [[ "$condition" == "1" ]]; then
     echo "  PASS  $label"
     pass=$((pass + 1))
+  elif [[ "$condition" == "2" ]]; then
+    echo "  SKIP  $label"
+    skip=$((skip + 1))
   else
     echo "  FAIL  $label"
     fail=$((fail + 1))
   fi
+}
+
+# Guard: never allow a check to silently pass on a skipped condition.
+assert_not_skipped() {
+  local label="$1" exit_code="$2"
+  if [[ "$exit_code" -eq 2 ]]; then
+    echo "  FAIL  $label (required check was skipped)"
+    fail=$((fail + 1))
+    return
+  fi
+  if [[ "$exit_code" -ne 0 ]]; then
+    echo "  FAIL  $label (exit code $exit_code)"
+    fail=$((fail + 1))
+    return
+  fi
+  echo "  PASS  $label"
+  pass=$((pass + 1))
 }
 
 cd "$ROOT/backend"
@@ -87,12 +113,12 @@ echo "== recommendation =="
 curl -s --max-time 90 -X POST "$BASE/api/recommend" \
   -H 'Content-Type: application/json' \
   -d '{"cutoff_mark":190.0,"rank":12000,"community":"MBC","current_round":2,"current_college_code":1419,"current_branch_code":"EC","limit":3}' \
-  -o /tmp/tnea-rec.json
+  -o "$REC_OUT"
 
-"$PY" - <<'PYCHECK'
-import json, sys
+REC_OUT="$REC_OUT" "$PY" - <<'PYCHECK'
+import json, os, sys
 
-with open('/tmp/tnea-rec.json') as fh:
+with open(os.environ['REC_OUT']) as fh:
     r = json.load(fh)
 
 problems = []
@@ -115,7 +141,6 @@ for mode in ('safe', 'optimal', 'risk'):
                 if not comp.get('source_url'):
                     problems.append(f"{mode}: placement figure without a source link")
 
-# Safe options must clear the safe threshold, risk options must stay below optimal.
 for option in r['modes']['safe']['options']:
     if option['admission']['probability'] < 0.80:
         problems.append('safe option below 0.80')
@@ -123,7 +148,6 @@ for option in r['modes']['risk']['options']:
     if option['admission']['probability'] >= 0.45:
         problems.append('risk option at or above 0.45')
 
-# Ordering: safe is ranked by quality descending.
 safe_scores = [o['quality']['quality_score'] for o in r['modes']['safe']['options']]
 if safe_scores != sorted(safe_scores, reverse=True):
     problems.append('safe options not ordered by quality')
@@ -199,6 +223,8 @@ sys.exit(1 if problems else 0)
 PYGRADE
 check "confidence grades consistent" "$([[ $? == 0 ]] && echo 1 || echo 0)"
 
+echo "== self-hosted sources are institution-owned =="
+
 "$PY" - <<'PYSELF'
 import json, sys, urllib.parse
 
@@ -207,15 +233,14 @@ problems = []
 
 for college, meta in doc['sources'].items():
     host = (urllib.parse.urlparse(meta['source_url']).hostname or '').lower()
-    if host != meta['source_host']:
+    if host != meta.get('source_host', ''):
         problems.append(f'{college}: recorded host does not match the URL')
-    if meta['rankings_year'] not in (2025, 2026):
-        problems.append(f"{college}: year {meta['rankings_year']} not accepted")
-    if not meta['institute_id'].startswith('IR-E-'):
-        problems.append(f"{college}: id {meta['institute_id']} is not an Engineering submission")
-    if meta['provenance'] != 'self_hosted_by_institution':
+    if meta.get('rankings_year') not in (2025, 2026):
+        problems.append(f"{college}: year {meta.get('rankings_year')} not accepted")
+    if not meta.get('institute_id', '').startswith('IR-E-'):
+        problems.append(f"{college}: id {meta.get('institute_id')} is not an Engineering submission")
+    if meta.get('provenance') != 'self_hosted_by_institution':
         problems.append(f'{college}: provenance not recorded as self-hosted')
-    # No third-party aggregators may have slipped through.
     for banned in ('scribd', 'notopedia', 'amazonaws', 'cloudfront', 'filesusr', 'storyblok', 'ctfassets'):
         if banned in host:
             problems.append(f'{college}: host {host} is a third-party aggregator')
@@ -224,7 +249,8 @@ for p in problems[:12]:
     print(f'  FAIL  {p}')
 if not problems:
     print(f"  PASS  {len(doc['sources'])} self-hosted sources are institution-owned and correctly typed")
-sys.exit(1 if problems else 0)
+    sys.exit(0)
+sys.exit(1)
 PYSELF
 check "self-hosted sources are institution-owned" "$([[ $? == 0 ]] && echo 1 || echo 0)"
 
@@ -253,16 +279,13 @@ if est['opening_rank'] != target['opening_rank']:
 if est['seats_allotted_in_evidence_round'] != target['seats_allotted']:
     problems.append('allotted seat count does not match the official file')
 
-# A candidate far ahead of the closing rank, with seats free, must be near certain.
 if est['probability'] < 0.9:
     problems.append('rank far ahead of closing rank did not yield a high probability')
 
-# A candidate far behind must be near zero.
 low = prob.estimate(store, 2, 'AP', 'MBC', 400000, 2)
 if low['probability'] > 0.05:
     problems.append('rank far behind closing rank did not yield a low probability')
 
-# Zero vacancy must be an absolute stop.
 zero = prob.estimate(store, 2, 'AP', 'MBC', 1, 3)
 if zero and zero['seats_vacant_entering_round'] == 0 and zero['probability'] != 0.0:
     problems.append('zero vacancy did not force probability to zero')
@@ -275,11 +298,100 @@ sys.exit(1 if problems else 0)
 PYRAW
 check "engine matches raw official data" "$([[ $? == 0 ]] && echo 1 || echo 0)"
 
+echo "== permanent Python regression tests (C1-C6, H3, H4, confirmation options, choice order) =="
+PY_TEST_OUTPUT=$("$PY" -m pytest "$ROOT/tests/test_engine_regression.py" "$ROOT/tests/test_confirmation_options.py" "$ROOT/tests/test_choice_order_engine.py" -q 2>&1)
+PY_TEST_EXIT=$?
+echo "$PY_TEST_OUTPUT"
+# Parse the actual skip count from the pytest summary line, e.g. "63 passed, 1 skipped".
+# Do not fail on a test name that merely contains the word "skipped".
+skipped_count=$(echo "$PY_TEST_OUTPUT" | grep -oE '[0-9]+ skipped' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+# If the grep pattern didn't match, skipped_count defaults to 0 (no skip detected).
+# If the pytest exit is non-zero for any other reason, that is caught below.
+if [[ "$PY_TEST_EXIT" -ne 0 ]]; then
+  echo "  FAIL  Python regression tests (exit code $PY_TEST_EXIT)"
+  fail=$((fail + 1))
+elif [[ "$skipped_count" -gt 0 ]]; then
+  echo "  FAIL  Python regression tests ($skipped_count skipped tests detected — required check)"
+  fail=$((fail + 1))
+else
+  echo "  PASS  Python regression tests"
+  pass=$((pass + 1))
+fi
+
+echo "== permanent JavaScript regression tests (C1-C6, H3, H4, confirmation options, choice order) =="
+if command -v node >/dev/null 2>&1; then
+  JS_TEST_OUTPUT=$(node --test "$ROOT/tests/test_engine_regression.mjs" "$ROOT/tests/test_confirmation_options.mjs" "$ROOT/tests/test_choice_order_engine.mjs" 2>&1)
+  JS_TEST_EXIT=$?
+  echo "$JS_TEST_OUTPUT"
+  # Parse actual skipped/todo counts from the Vitest-style summary.
+  # Output lines look like: ℹ skipped N / ℹ todo N  (N may be 0)
+  skipped_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ skipped [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+  todo_count=$(echo "$JS_TEST_OUTPUT" | grep -oE 'ℹ todo [0-9]+' | grep -oE '[0-9]+' | tr -d '[:space:]' || echo 0)
+  # Validate that the summary was actually found; if not, treat as malformed.
+  if [[ -z "$(echo "$JS_TEST_OUTPUT" | grep -E 'ℹ tests|ℹ pass|ℹ fail|ℹ skipped|ℹ todo')" ]]; then
+    echo "  FAIL  JavaScript regression tests (malformed or missing summary)"
+    fail=$((fail + 1))
+  elif [[ "$skipped_count" -gt 0 || "$todo_count" -gt 0 ]]; then
+    echo "  FAIL  JavaScript regression tests (skipped/todo tests detected — required check)"
+    fail=$((fail + 1))
+  elif [[ $JS_TEST_EXIT -ne 0 ]]; then
+    echo "  FAIL  JavaScript regression tests (exit code $JS_TEST_EXIT)"
+    fail=$((fail + 1))
+  else
+    echo "  PASS  JavaScript regression tests"
+    pass=$((pass + 1))
+  fi
+else
+  check "JavaScript regression tests" "0"
+fi
+
+echo "== React component/integration tests =="
+if command -v npm >/dev/null 2>&1; then
+  REACT_OUTPUT=$(cd "$ROOT/frontend" && npm test 2>&1 | python -c "
+import sys, re
+data = sys.stdin.read()
+clean = re.sub(r'\x1b\[[0-9;]*m', '', data)
+print(clean)
+")
+  REACT_TEST_EXIT=$?
+  echo "$REACT_OUTPUT"
+  # Parse the Vitest summary using Python — avoids grep/spacing issues.
+  # Look for the "Tests N passed" pattern in the clean output.
+  has_skip=$(echo "$REACT_OUTPUT" | grep -c 'skipped' || true)
+  if [[ "$has_skip" -gt 0 ]]; then
+    # Tests were skipped — gate must fail.
+    echo "  FAIL  React component/integration tests (required tests were skipped)"
+    fail=$((fail + 1))
+  else
+    # Extract the actual test count from the summary line "Tests N passed".
+    ran_tests=$(echo "$REACT_OUTPUT" | python -c "
+import sys, re
+data = sys.stdin.read()
+m = re.search(r'Tests +([0-9]+) +passed', data)
+print(m.group(1) if m else '0')
+")
+    if [[ -z "$ran_tests" || "$ran_tests" -eq 0 ]]; then
+      echo "  FAIL  React component/integration tests (zero tests executed)"
+      fail=$((fail + 1))
+    else
+      echo "  PASS  React component/integration tests"
+      pass=$((pass + 1))
+    fi
+  fi
+else
+  check "React component/integration tests" "0"
+fi
+
 echo "== python / javascript engine parity =="
-# The engine exists twice (Python for the API, JavaScript for the static build).
-# This is what stops the two drifting apart.
 bash "$ROOT/scripts/verify_parity.sh"
-check "engines agree exactly" "$([[ $? == 0 ]] && echo 1 || echo 0)"
+PARITY_EXIT=$?
+if [[ $PARITY_EXIT -eq 0 ]]; then
+  check "engines agree exactly (PASS)" "1"
+elif [[ $PARITY_EXIT -eq 1 ]]; then
+  check "engines disagree (FAIL)" "0"
+else
+  check "engines agreement skipped (recorded as FAIL — required check)" "0"
+fi
 
 echo "== static bundle =="
 "$PY" - <<'PYBUNDLE'
@@ -291,7 +403,7 @@ problems = []
 
 if not data.is_dir():
     print('  SKIP  static bundle not built')
-    sys.exit(0)
+    sys.exit(2)
 
 required = ['meta.json', 'colleges.json', 'college-index.json', 'cutoffs.json', 'seats.json', 'branches.json']
 for name in required:
@@ -310,7 +422,6 @@ if not problems:
     if len(index) != backend['meta']['college_count']:
         problems.append(f'name index has {len(index)} colleges, backend has {backend["meta"]["college_count"]}')
 
-    # Every bundled college must still carry its provenance.
     for college in full:
         if college.get('placement') and not college['placement'].get('source_url'):
             problems.append(f"{college['college_code']}: bundled placement lost its source link")
@@ -318,7 +429,6 @@ if not problems:
             if not (college.get('placement') or {}).get('provenance_caveat'):
                 problems.append(f"{college['college_code']}: bundled grade S lost its caveat")
 
-    # Pre-round-1 seats must be reconstructed, not merely copied from after-round-1.
     if not any('1' in v for v in seats.values()):
         problems.append('no pre-round-1 seat figures were derived')
 
@@ -331,9 +441,45 @@ for p in problems[:10]:
 if not problems:
     total = sum(os.path.getsize(data / n) for n in required)
     print(f'  PASS  static bundle complete and consistent ({total/1024:.0f} KB)')
+    sys.exit(0)
 sys.exit(1 if problems else 0)
 PYBUNDLE
-check "static bundle consistent with backend dataset" "$([[ $? == 0 ]] && echo 1 || echo 0)"
+BUNDLE_EXIT=$?
+assert_not_skipped "static bundle consistent with backend dataset" "$BUNDLE_EXIT"
+
+echo "== advice-copy integrity (no corrupted Round 3 fragments) =="
+"$PY" - <<'PYCOPY'
+import sys
+problems = []
+for path in ('../backend/app/engine.py', '../frontend/src/engine/engine.js'):
+    text = open(path, encoding='utf-8').read()
+    # "then Note:" never appears in correct code (correct text is
+    # "moves you to the next round without it. Note: ..."). It is the reliable
+    # marker of the B4A-02 copy corruption, including when the sentence is split
+    # across string-concatenation boundaries.
+    if 'then Note:' in text:
+        problems.append(f'{path}: corrupted fragment "then Note:" present (Round 3 consequence clause missing)')
+    if 'procedure then Note' in text:
+        problems.append(f'{path}: corrupted fragment "procedure then Note" present')
+    if 'procedure Note' in text and 'moves you to the next round' not in text.split('procedure Note')[0][-200:]:
+        problems.append(f'{path}: risk reasoning missing "moves you to the next round" before Round 3 note')
+    if 'moves you to the next round' not in text:
+        problems.append(f'{path}: missing "moves you to the next round" consequence clause')
+    # Round 3 terminal-round warning must still be present
+    if 'Round 3 is the last general counselling round' not in text:
+        problems.append(f'{path}: missing Round 3 terminal-round warning')
+    # No Round 4 promise
+    if 'Round 4' in text and 'not supported' not in text:
+        problems.append(f'{path}: mentions Round 4 without rejection context')
+
+for p in problems:
+    print(f'  FAIL  {p}')
+if not problems:
+    print('  PASS  advice copy is intact in both engines')
+    sys.exit(0)
+sys.exit(1)
+PYCOPY
+check "advice-copy integrity" "$([[ $? == 0 ]] && echo 1 || echo 0)"
 
 echo "== frontend =="
 if [[ -f "$ROOT/frontend/dist/index.html" ]]; then
@@ -341,9 +487,9 @@ if [[ -f "$ROOT/frontend/dist/index.html" ]]; then
   check "built frontend served from the API origin" \
     "$(echo "$ROOTPAGE" | grep -c 'TNEA Counselling Advisor')"
 else
-  echo "  SKIP  frontend not built (run: cd frontend && npm run build)"
+  check "frontend built" "0"
 fi
 
 echo
-echo "passed=$pass failed=$fail"
+echo "passed=$pass failed=$fail skipped=$skip"
 [[ $fail -eq 0 ]] || exit 1

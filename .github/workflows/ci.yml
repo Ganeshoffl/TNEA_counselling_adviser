@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
+    branches: ['**']
   workflow_dispatch:
 
 jobs:
@@ -26,10 +27,20 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
+          pip install -r backend/requirements-dev.txt
+
+      - name: Python test smoke checks
+        run: |
+          python -m pytest --collect-only -q
+          python -c "from fastapi.testclient import TestClient; print('TestClient import ok')"
 
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test
 
       - name: Build frontend
         working-directory: frontend
@@ -38,7 +49,71 @@ jobs:
       # Asserts the Python and JavaScript engines agree exactly, that the static
       # bundle matches the backend dataset, that every figure keeps its provenance,
       # and that engine output matches the raw official allotment file.
+      # Runs the permanent Python and JavaScript regression suites (C1-C6, H3, H4).
       - name: Verify
         env:
           PYTHON: python
         run: bash scripts/verify.sh
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Regenerate the bundle from the committed dataset rather than trusting the
+      # committed copy, so the shipped data can never drift from backend/app/data.
+      - name: Rebuild static data bundle
+        run: python scripts/build_static_bundle.py
+
+      - name: Fail if the committed bundle was stale
+        run: |
+          if ! git diff --quiet -- frontend/public/data; then
+            echo "The committed static bundle does not match backend/app/data."
+            echo "Run: python scripts/build_static_bundle.py, then commit the result."
+            git diff --stat -- frontend/public/data
+            exit 1
+          fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # Pages serves the site from /<repo>/, so assets and data need that prefix.
+      - name: Build
+        working-directory: frontend
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -88,5 +88,88 @@
     "current_college_code": 1211,
     "current_branch_code": "CS",
     "limit": 5
+  },
+  {
+    "cutoff_mark": 170.0,
+    "rank": 60000,
+    "community": "MBC",
+    "current_round": 2,
+    "current_college_code": 2718,
+    "current_branch_code": "CS",
+    "choice_order": [
+      { "college_code": 2, "branch_code": "CS" },
+      { "college_code": 2718, "branch_code": "CS" }
+    ],
+    "limit": 10
+  },
+  {
+    "cutoff_mark": 170.0,
+    "rank": 60000,
+    "community": "MBC",
+    "current_round": 2,
+    "current_college_code": 2,
+    "current_branch_code": "CS",
+    "choice_order": [
+      { "college_code": 2, "branch_code": "CS" },
+      { "college_code": 2718, "branch_code": "CS" }
+    ],
+    "limit": 10
+  },
+  {
+    "cutoff_mark": 170.0,
+    "rank": 60000,
+    "community": "MBC",
+    "current_round": 2,
+    "current_college_code": 2,
+    "current_branch_code": "CS",
+    "choice_order": [
+      { "college_code": 2711, "branch_code": "CS" },
+      { "college_code": 1419, "branch_code": "EC" },
+      { "college_code": 2, "branch_code": "CS" }
+    ],
+    "limit": 10
+  },
+  {
+    "cutoff_mark": 150.0,
+    "rank": 124000,
+    "community": "ST",
+    "current_round": 3,
+    "current_college_code": 2718,
+    "current_branch_code": "CS",
+    "choice_order": [
+      { "college_code": 2, "branch_code": "CS" },
+      { "college_code": 2718, "branch_code": "CS" }
+    ],
+    "limit": 10
+  },
+  {
+    "cutoff_mark": 170.0,
+    "rank": 60000,
+    "community": "MBC",
+    "current_round": 2,
+    "current_college_code": 2,
+    "current_branch_code": "CS",
+    "choice_order": [],
+    "limit": 10
+  },
+  {
+    "cutoff_mark": 170.0,
+    "rank": 60000,
+    "community": "MBC",
+    "current_round": 2,
+    "current_college_code": null,
+    "current_branch_code": null,
+    "choice_order": [],
+    "limit": 10
+  },
+  {
+    "cutoff_mark": 150.0,
+    "rank": 124000,
+    "community": "ST",
+    "current_round": 3,
+    "current_college_code": 2718,
+    "current_branch_code": "CS",
+    "choice_order": [],
+    "limit": 10
   }
 ]
