@@ -17,5 +17,8 @@ screenshots/
 # Logs
 *.log
 
+# Verification runtime artifacts (generated per run, not source)
+tnea-rec.json
+
 # Local convenience symlink to a shared virtualenv
 .venv

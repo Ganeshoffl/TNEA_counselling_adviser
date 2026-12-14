@@ -14,7 +14,7 @@ lists or hearsay.
 ## It runs in the browser, with no server
 
 The app is a **static site**. The recommendation engine and the whole dataset ship to the
-browser (**746 KB, ~96 KB gzipped**), so there is no backend to host, no cold start and no
+browser (~726 KiB / ~744 kB uncompressed, ~96 KB gzipped), so there is no backend to host, no cold start and no
 running cost. Pushing to `main` publishes it to GitHub Pages.
 
 The FastAPI backend is still maintained and still serves the same documented API for
@@ -39,7 +39,7 @@ bash scripts/dev_api.sh          # http://127.0.0.1:8000  (API + built UI)
 Verify everything end to end:
 
 ```bash
-bash scripts/verify.sh           # 19 checks, including engine-vs-official-file and Python/JS parity
+bash scripts/verify.sh           # 23 verification checks, including engine-vs-official-file and Python/JS parity
 bash scripts/verify_parity.sh    # just the Python vs JavaScript engine comparison
 bash scripts/capture_static.sh   # proves the UI works with NO backend, writes screenshots/static/
 bash scripts/demo.sh             # boots the API, prints a live recommendation, shuts down
@@ -53,7 +53,7 @@ bash scripts/demo.sh             # boots the API, prints a live recommendation, 
 |---|---|---|
 | Round-wise allotment lists, rounds 1–3 | [static.tneaonline.org](https://static.tneaonline.org/docs/TNEA-2026-ROUND-1-GENERAL-ACADEMIC-PROVISIONAL-ALLOTMENT-LIST.pdf) — Directorate of Technical Education (DoTE), Tamil Nadu | Per-candidate rank, college, branch and allotted community → exact **opening and closing ranks** per college + branch + community + round |
 | Vacancy position after rounds 1–3 | [static.tneaonline.org](https://static.tneaonline.org/docs/TNEA-2026-GENERAL-ACADEMIC-VACANCY-POSITION-AFTER-ROUND-1.pdf) — DoTE | **Seats still vacant** per community, and the official college/branch code directory |
-| Counselling procedure | [static.tneaonline.org](https://static.tneaonline.org/docs/8_TNEA_2024_Counselling_procedure.pdf) — DoTE | The six official seat-confirmation options the three modes are built on |
+| Counselling procedure | [static.tneaonline.org](https://static.tneaonline.org/docs/8_TNEA_2024_Counselling_procedure_2026.pdf) — DoTE | The six official seat-confirmation options the three modes are built on |
 | NIRF 2025 Engineering rankings | [nirfindia.org](https://www.nirfindia.org/Rankings/2025/EngineeringRanking.html) — Ministry of Education | Rank, score, sub-scores (TLR, RPC, GO, OI, Perception), and rank bands |
 | NIRF 2025 per-institute disclosures | `nirfindia.org/nirfpdfcdn/2025/pdf/Engineering/{id}.pdf` — Ministry of Education | **Median salary**, students placed and graduating, **laboratory equipment spend**, library and capital spend, student strength |
 | Institution-hosted NIRF disclosures | Each college's own website (e.g. `sece.ac.in`, `panimalar.ac.in`, `rmd.ac.in`) | The same NIRF submission document for colleges the Ministry does not publish, used under a **separate, weaker confidence grade** (see below) |
@@ -88,25 +88,44 @@ year**, not inferred from a grade.
 
 ---
 
-## The three modes are official TNEA options, not invented labels
+## Advisory modes vs official confirmation options
 
-From the DoTE counselling procedure, a candidate holding an allotment has six confirmation
-options. Two of them decide the whole stay-or-move question:
+TNEA's counselling procedure is conducted online in **3 rounds** (procedure item 7).
+Each round has four stages: choice filling, allotment, confirmation of allotment, and
+reporting to college/TFC with fee payment.
 
-**Accept and Upward** — pay the fee at a TFC and wait for a *higher* choice. The procedure
-states that if no better choice becomes available, the candidate *"is confirmed with the
-previously allotted choice"*. **Your current seat is a floor.**
+A candidate holding an allotment has **five** official confirmation options; a sixth —
+*"Upward or move to next round"* — applies only when no seat was allotted from the
+choices. The six are: Accept and Join, Accept and Upward, Decline and Upward, Decline
+and Move to Next Round, Decline and Quit, and Upward or Move to Next Round (no seat
+allotted). They are published in the procedure (item 10) and corroborated by the
+2026 Information Brochure.
 
-**Decline and Upward** — decline the seat and wait for a higher choice. If the upgrade does
-not arrive the candidate *"will be moved to the next round"* **without** the declined seat.
+This tool's **Safe / Optimal / Risk / Stay** outputs are *advisory recommendations*,
+not official TNEA confirmation actions. They model what the official options imply, so
+they are described here as "advisory route" rather than an official option name:
+
+**Accept and Upward** — pay the fee at a TFC and wait for a *higher* choice. The
+previously allotted choice is retained **only if** the candidate reports to the TFC
+and pays the necessary fee (*"as he/she has paid the necessary fee in the TFC"*).
+Non-reporting or non-payment cancels the allotment and the candidate loses the seat
+and is not considered for further rounds. Only choices ranked above the current
+allotment in the choice order can be reached through upward movement. Because the
+floor is conditional, Safe and Optimal describe it as *conditional*, not automatic.
+
+**Decline and Upward** — decline the seat and wait for a higher choice. If the upgrade
+does not arrive the candidate *"will be moved to the next round"* **without** the
+declined seat. Counselling runs 3 rounds; there is no general next round after Round 3,
+and the procedure does not state what happens to a declined seat at Round 3, so that
+consequence is **uncertain** and is never presented as a guaranteed next round.
 
 Hence:
 
-| Mode | Probability band | Official route | Downside |
+| Mode | Probability band | Advisory route | Downside |
 |---|---|---|---|
-| **Safe** | ≥ 80% | Accept and Upward | Minimal — a failed upgrade leaves you holding your current seat |
-| **Optimal** | 45–80% | Accept and Upward | Low — same protection |
-| **Risk** | 12–45% | Decline and Upward | **Real** — you can end up in the next round with no seat |
+| **Safe** | ≥ 80% | Accept and Upward | Conditional — the current seat is a floor only if the TFC fee is paid and reporting is completed |
+| **Optimal** | 45–80% | Accept and Upward | Conditional — same protection, dependent on fee payment and reporting |
+| **Risk** | 12–45% | Decline and Upward | **Real** — declining forfeits the seat; if the upgrade does not arrive the candidate may end up with a weaker college or none |
 
 Expected value is computed with the correct fallback for each route: for Safe and Optimal
 the downside is *your current college*, so `EV = p × target + (1 − p) × current`. For Risk
@@ -117,6 +136,12 @@ app says so instead.
 > choices ranked **above** your current allotment *in your own choice list*. A college
 > suggested here is reachable in upward movement only if you had already placed it higher;
 > otherwise it must be pursued in a later round.
+
+> **Round 3 uncertainty.** Round 3 is the last general counselling round. The official
+> procedure does not state what happens after a declined seat or a failed upward movement
+> at Round 3, and does not promise a Round 4. Supplementary counselling eligibility is not
+> established by this application. The app therefore never advises declining at Round 3
+> and never promises a next general round there.
 
 ---
 
@@ -133,8 +158,10 @@ For a college + branch + community and a target round:
    small number. Very few remaining seats apply a discount (1 seat → ×0.70).
 
 Reference-round preference: the same round when TNEA published it (same-year, same-round
-evidence is strongest), otherwise the nearest earlier round, otherwise a later one. The
-round actually used is always stated in the UI.
+evidence is strongest), otherwise the nearest earlier round. If no same-round or
+earlier-round evidence exists for a college + branch + community, no cutoff evidence
+is used (the app never falls back to a later round). The round actually used is always
+stated in the UI.
 
 **Seats before round 1** are not published for 2026 — the only seat-matrix PDF still online
 is a 2023 file, which was discarded. That figure is instead *derived by exact arithmetic on
@@ -142,6 +169,22 @@ two official numbers*: `seats vacant after round 1 + seats allotted in round 1`.
 cross-checked and holds: `vacant_after_R3 (53,668) = vacant_after_R2 (106,583) − R3_allotments (52,915)`,
 and the implied statewide total of **181,436** seats matches Tamil Nadu's real ~1.8 lakh
 engineering capacity.
+
+**Probability assumptions.** Admission probability is a logistic estimate in the
+relative gap between your TNEA rank and the officially published closing rank for the
+reference round (exact closing rank = 50%), multiplied by a scarcity discount when very
+few seats remain (zero vacancy forces probability to exactly zero; one seat applies a
+×0.70 discount). Bands: Safe ≥80%, Optimal 45–80%, Risk 12–45%. These are estimates
+derived from published figures, not guarantees; actual allotment also depends on your
+own choice ordering and on how other candidates behave.
+
+**Known data limitation (195-seat Round 2 gap).** Statewide, `vacant_after_R1 − R2_allotments
+= 106,778` but the published `vacant_after_R2 = 106,583`, an unexplained gap of **195
+seats**. Key-level reconciliation shows the entire gap is concentrated at one college
+(S K R Engineering College, code 1213), which reports R1 vacancies but zero R2 vacancies
+and zero recorded R2 allotments. College 1213 is not recommendable and carries no
+cutoff rows, so the gap does not affect any recommendation; it is disclosed for
+transparency and remains under investigation.
 
 ---
 
@@ -249,7 +292,9 @@ placement figure in the UI. Eight grade-S colleges use 2025 data; four use 2026.
 - **Anna University is rated as one institution.** Its NIRF data is applied only to the three
   Chennai university departments it covers (CEG, ACT, MIT), and deliberately *not* to the
   regional campuses or the School of Architecture.
-- **Round 4 is a forward simulation**, since TNEA published only rounds 1–3.
+- **Round 4 is not supported.** TNEA published only rounds 1–3 for the 2026 general
+  academic stream, so Round 4 requests are rejected (HTTP 422) and the engine returns
+  no options. There is no forward simulation.
 - **Availability is historical, not live.** There is no TNEA API; the round files are static
   PDFs. The app models a round from published data rather than reading a live seat count.
 - **Deemed universities are absent by design.** VIT, SRM, Amrita, SASTRA, Sathyabama,
@@ -293,7 +338,7 @@ same logic is a real maintenance risk, so it is converted into a guarded invaria
 `scripts/verify_parity.sh` runs **both** engines over ten student profiles and asserts the
 output is identical — every score, probability, option ordering, verdict and sentence.
 Floats are compared to 1e-9; everything else must match exactly. It currently agrees across
-**3,521 scored candidates and 172 ranked options**, and it runs in CI on every push.
+**3,249 scored candidates and 196 ranked options**, and it runs in CI on every push.
 
 That check earned its keep immediately by catching two real bugs in the port:
 
@@ -321,7 +366,7 @@ backend/
     models.py        Request validation
     data/            Generated dataset (colleges, cutoffs, vacancy, branches)
 frontend/
-  public/data/       Static bundle shipped to the browser (746 KB)
+  public/data/       Static bundle shipped to the browser (~726 KiB / ~744 kB uncompressed)
   src/engine/        JavaScript port: scoring, probability, verdicts, pyCompat
   src/               React app: form, three mode tabs, provenance panels
 data-sources/

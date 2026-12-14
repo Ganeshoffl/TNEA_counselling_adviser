@@ -2406,7 +2406,7 @@
         "hosted_by": "institution",
         "disclosure_year": 2025,
         "source": "NIRF 2025 institute data disclosure (placement and median salary), the institution's own submission published on its own website (www.stjosephs.ac.in) rather than by the Ministry",
-        "source_url": "https://www.stjosephs.ac.in/NIRF/NIRF2025/NIRF 2025.pdf",
+        "source_url": "https://www.stjosephs.ac.in/NIRF/NIRF2025/NIRF%202025.pdf",
         "provenance_caveat": "This figure comes from the institution's own NIRF submission published on the institution's website, not from the Ministry of Education's copy. The document was checked for the correct submission year, the Engineering category, and a matching institute name and id, but the chain of custody is weaker than a Ministry-hosted document."
       },
       "infrastructure": {
@@ -2420,7 +2420,7 @@
         "hosted_by": "institution",
         "disclosure_year": 2025,
         "source": "NIRF 2025 institute data disclosure (annual capital expenditure), the institution's own submission published on its own website (www.stjosephs.ac.in) rather than by the Ministry",
-        "source_url": "https://www.stjosephs.ac.in/NIRF/NIRF2025/NIRF 2025.pdf",
+        "source_url": "https://www.stjosephs.ac.in/NIRF/NIRF2025/NIRF%202025.pdf",
         "provenance_caveat": "This figure comes from the institution's own NIRF submission published on the institution's website, not from the Ministry of Education's copy. The document was checked for the correct submission year, the Engineering category, and a matching institute name and id, but the chain of custody is weaker than a Ministry-hosted document."
       },
       "data_confidence": "S",
