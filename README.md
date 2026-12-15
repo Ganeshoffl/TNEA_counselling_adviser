@@ -382,7 +382,7 @@ scripts/
   parse_self_hosted.py      Parses the verified college-hosted disclosures
   build_dataset.py          Combines everything into backend/app/data
   build_static_bundle.py    Trims the dataset into frontend/public/data for the browser
-  verify.sh                 End-to-end checks (19)
+  verify.sh                 End-to-end checks (23)
   verify_parity.sh          Python vs JavaScript engine comparison
   capture.sh                Screenshots via the API-served build
   capture_static.sh         Screenshots via the static build, proving no backend is needed

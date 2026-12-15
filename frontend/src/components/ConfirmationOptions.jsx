@@ -62,13 +62,12 @@ export default function ConfirmationOptions({
         </span>
       </p>
 
-      <div className="field">
-        <label>Your situation</label>
-        <span className="hint">
+      <p className="field">
+        <span>
           {stateLabel}
           {currentRound ? ` Round ${currentRound}.` : ''}
         </span>
-      </div>
+      </p>
 
       {options.length === 0 ? (
         <div className="callout warn">

@@ -79,19 +79,25 @@ CONFIRMATION_OPTIONS: list[dict] = [
         "applicable_states": [STATE_HAS_ALLOTMENT],
         "round_constraints": ["any_published_round", "requires_choice_order"],
         "consequence": (
-            "You accept the allotted seat but wait for a higher choice. You are "
-            "given a tentative allotment order and must report to the nearest TFC "
-            "on or before the date specified in the allotment order and pay the "
-            "necessary fees for upward movement and confirmation of the previous "
-            "allotment. The previously allotted choice is retained only if you "
+            "Procedure item 10: the candidate must confirm the seat within 2 days "
+            "from the date of allotment. Non-confirmation of the allotted seat by "
+            "the candidate will lead to loss of his/her seat and the candidate will "
+            "be moved to the next round. You accept the allotted seat but wait for "
+            "a higher choice. You are given a tentative allotment order and must "
+            "report to the nearest TFC on or before the date specified in the "
+            "allotment order and pay the necessary fees for upward movement and "
+            "confirmation of the previous allotment. Under procedure item 11, "
+            "candidates eligible under the Government school 7.5% preferential "
+            "treatment, First Generation graduate scholarship scheme, and PMSS must "
+            "necessarily report to the colleges for admission but need not pay "
+            "necessary fees. The previously allotted choice is retained only if you "
             "report and pay the necessary fee ('as he/she has paid the necessary "
             "fee in the TFC'). Non-reporting and non-payment of fees will be "
             "considered as not willing to join: the allotment order will be "
             "cancelled, you will lose the allotted seat, and you will not be "
             "considered for further rounds of counselling. Only choices ranked "
             "above your current allotment in your choice order can be reached "
-            "through upward movement. "
-            "(Procedure item 10, option ii.)"
+            "through upward movement. (Procedure item 10, option ii.)"
         ),
         "source": SOURCE,
         "uncertainty": (

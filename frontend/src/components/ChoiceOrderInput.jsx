@@ -129,13 +129,10 @@ export default function ChoiceOrderInput({
     <div className="card choice-order-card">
       <h3>Your choice order (optional)</h3>
       <p className="field">
-        <label htmlFor="choice-order-hint">Order the colleges you would accept</label>
-        <span className="hint">
-          List colleges in your true preference order. Upward movement can only
-          target preferences ranked{' '}
-          <strong>above</strong> your current allotment. If you hold an
-          allotment, it must appear in the list when you submit a choice order.
-        </span>
+        Order the colleges you would accept in your true preference order. Upward
+        movement can only target preferences ranked <strong>above</strong> your
+        current allotment. If you hold an allotment, it must appear in the list
+        when you submit a choice order.
       </p>
 
       {currentAllotmentLabel && (

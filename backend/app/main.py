@@ -12,7 +12,9 @@ from typing import Any
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
+
 from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi.staticfiles import StaticFiles
 
 from .data_store import COMMUNITIES, ROUNDS_WITH_OFFICIAL_DATA, SUPPORTED_ROUNDS, get_store
@@ -25,6 +27,22 @@ from .confirmation_options import (
 from .engine import MODE_DEFINITIONS, recommend
 from .models import MetaResponse, RecommendRequest
 from .scoring import WEIGHTS, score_college
+import json
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
+COLLEGES_DATA = json.loads((DATA_DIR / "colleges.json").read_text(encoding="utf-8"))
+VALID_COLLEGE_CODES = {c["college_code"] for c in COLLEGES_DATA["colleges"]}
+
+
+def _validate_current_college_code(code: int | None) -> None:
+    """Reject current college codes not in the official TNEA 2026 general academic list."""
+    if code is not None and code not in VALID_COLLEGE_CODES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"College code {code} is not in the official TNEA 2026 general academic list.",
+        )
+
 
 app = FastAPI(
     title="TNEA Counselling Advisor",
@@ -77,7 +95,7 @@ def modes() -> dict[str, Any]:
     return {
         "modes": MODE_DEFINITIONS,
         "note": (
-            "Safe / Optimal / Risk / Stay are this tool’s advisory labels, not "
+            "Safe / Optimal / Risk / Stay are this tool's advisory labels, not "
             "official TNEA confirmation options. The official confirmation options "
             "are published separately by the TNEA counselling procedure (item 10). "
             "The downside of each advisory mode reflects the conditional retention "
@@ -184,6 +202,7 @@ def college_detail(college_code: int) -> dict[str, Any]:
 
 @app.post("/api/recommend")
 def recommend_endpoint(payload: RecommendRequest) -> dict[str, Any]:
+    _validate_current_college_code(payload.current_college_code)
     choice_order = (
         [(p.college_code, p.branch_code) for p in payload.choice_order]
         if payload.choice_order is not None

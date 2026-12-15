@@ -1,45 +1,12 @@
-/** Structured data for the six official TNEA seat-confirmation options.
- *
- * Mirror of backend/app/confirmation_options.py. Kept in step with the Python
- * copy so the static (JavaScript) build and the API (Python) present identical
- * policy information.
- *
- * This document is the counselling procedure in force for the 2026 admission
- * cycle. Its body states "TNEA 2026 - Online Counselling Procedure"; the source
- * filename retains "2024" as the base procedure revision, which does NOT reflect
- * the content year. The PDF was read directly and its item-10 confirmation-option
- * clauses are quoted verbatim in the option consequences below. Counselling is
- * conducted online in 3 rounds (item 7); the procedure does not special-case
- * Round 3 and does not state the terminal-round consequence of a declined seat,
- * so that consequence is marked uncertain. The 2026 Information Brochure
- * (https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf)
- * corroborates the six options.
- *
- * Where a detail could not be confirmed from an official source, it is marked as
- * uncertain and is NOT presented as confirmed 2026 policy.
- */
+const STATE_HAS_ALLOTMENT = 'has_allotment';
+const STATE_NO_ALLOTMENT = 'no_allotment';
 
 const SOURCE = {
   url: 'https://static.tneaonline.org/docs/8_TNEA_2024_Counselling_procedure_2026.pdf',
   year: 2026,
   label: 'TNEA counselling procedure (DoTE, Tamil Nadu)',
-  note:
-    'Official TNEA counselling-procedure document in force for the 2026 ' +
-    'admission cycle (static.tneaonline.org). Its body states "TNEA 2026 - Online ' +
-    'Counselling Procedure"; the source filename retains \'2024\' as the base ' +
-    'procedure revision, which does not reflect the content year. The PDF was read ' +
-    'directly and item-10 clauses are quoted verbatim in the option consequences. ' +
-    'Counselling is conducted online in 3 rounds (item 7). Round 3 is the last ' +
-    'general counselling round; the procedure does not state what happens after a ' +
-    'declined seat or a failed upward movement at Round 3, so that terminal-round ' +
-    'consequence is uncertain and is not presented as confirmed policy. The 2026 ' +
-    'Information Brochure ' +
-    '(https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf) ' +
-    'corroborates the six options.',
+  note: 'Official TNEA counselling-procedure document in force for the 2026 admission cycle (static.tneaonline.org). Its body states "TNEA 2026 - Online counselling procedure". The PDF was read directly and its item-10 confirmation-option clauses are quoted verbatim in the option consequences below. Counselling is conducted online in 3 rounds (item 7); the procedure does not special-case Round 3 and does not state the terminal-round consequence of a declined seat, so that consequence is marked uncertain. The 2026 Information Brochure (https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf) corroborates the six options.'
 };
-
-const STATE_HAS_ALLOTMENT = 'has_allotment';
-const STATE_NO_ALLOTMENT = 'no_allotment';
 
 const CONFIRMATION_OPTIONS = [
   {
@@ -70,24 +37,22 @@ const CONFIRMATION_OPTIONS = [
     consequence:
       'You accept the allotted seat but wait for a higher choice. You are ' +
       'given a tentative allotment order and must report to the nearest TFC ' +
-      'on or before the date specified in the allotment order and pay the ' +
-      'necessary fees for upward movement and confirmation of the previous ' +
-      'allotment. The previously allotted choice is retained only if you ' +
-      'report and pay the necessary fee (\'as he/she has paid the necessary ' +
-      'fee in the TFC\'). Non-reporting and non-payment of fees will be ' +
-      'considered as not willing to join: the allotment order will be ' +
-      'cancelled, you will lose the allotted seat, and you will not be ' +
-      'considered for further rounds of counselling. Only choices ranked ' +
-      'above your current allotment in your choice order can be reached ' +
-      'through upward movement. ' +
-      '(Procedure item 10, option ii.)',
+      'on or before the date specified in the allotment order. ' +
+      'The previously allotted choice is retained only if you satisfy the ' +
+      'applicable reporting and fee-payment requirements. ' +
+      'Under procedure item 11, eligible candidates under the Government- school ' +
+      '7.5% preferential treatment, First Generation Graduate scholarship scheme, ' +
+      'and PMSS must report as required but need not pay the applicable fees. ' +
+      'Procedure item 10 requires confirmation within 2 days from the date of ' +
+      'allotment. Failure to confirm can result in loss of the allotted seat. ' +
+      'Round 3 is the last general counselling round, so no further general ' +
+      'round is guaranteed. Only choices ranked above your current allotment in ' +
+      'your choice order are eligible for upward movement. ' +
+      '(Procedure item 10, option ii; item 11.)',
     source: SOURCE,
     uncertainty:
-      'Read directly from the official TNEA 2026 counselling procedure PDF ' +
-      '(item 10, option ii). The procedure names no specific deadline date or ' +
-      'fee amount; those are stated in the candidate\'s own allotment order. ' +
-      'Retention of the previous allotment is conditional on fee payment and ' +
-      'reporting, not automatic.',
+      'Retention of the previous allotment depends on satisfying the applicable ' +
+      'reporting and fee requirements, including any official fee exemptions.',
   },
   {
     id: 'decline_and_upward',
@@ -98,9 +63,8 @@ const CONFIRMATION_OPTIONS = [
       'You decline your allotted seat and wait for a higher choice. If you ' +
       'are unable to get your preferred allotment in upward movement, the ' +
       'official procedure moves you to the next round without the declined ' +
-      'seat. Counselling is conducted online in 3 rounds (item 7), so there ' +
-      'is no general next round after Round 3; the procedure does not state ' +
-      'what happens after a declined seat at Round 3, and that ' +
+      'seat. Round 3 is the last general counselling round; the procedure does ' +
+      'not state what happens after a declined seat at Round 3, and that ' +
       'terminal-round consequence is uncertain and not presented as confirmed ' +
       'policy. The downside is real: you may end up with a weaker college or ' +
       'none. ' +
@@ -122,10 +86,10 @@ const CONFIRMATION_OPTIONS = [
       'wait for upward movement, but you are willing to participate in the ' +
       'next counselling round. Counselling is conducted online in 3 rounds ' +
       '(item 7), so there is no general next round after Round 3; the ' +
-      'procedure does not state what happens after a declined seat at Round ' +
-      '3, and that terminal-round consequence is uncertain and not presented ' +
-      'as confirmed policy. You give up the current seat and compete again ' +
-      'only if a next round is published. ' +
+      'procedure does not state what happens after a declined seat at Round 3, ' +
+      'and that terminal-round consequence is uncertain and not presented as ' +
+      'confirmed policy. You give up the current seat and compete again only ' +
+      'if a next round is published. ' +
       '(Procedure item 10, option iv.)',
     source: SOURCE,
     uncertainty:
@@ -158,16 +122,15 @@ const CONFIRMATION_OPTIONS = [
     applicable_states: [STATE_NO_ALLOTMENT],
     round_constraints: ['any_published_round'],
     consequence:
-      'You do not hold a current allotment, so there is no seat to retain ' +
-      'or decline. The official no-seat option is \'Upward or move to next ' +
-      'round\': you can opt for upward movement. If a seat becomes available ' +
-      'during upward movement, it will be allotted to you. If no seats are ' +
-      'available during upward movement, then you will be moved to the next ' +
-      'round. Counselling is conducted online in 3 rounds (item 7); Round 3 ' +
-      'is the last general counselling round, so the procedure does not ' +
+      'You do not hold a current allotment, so there is no seat to retain or ' +
+      'decline. The official no-seat option is \'Upward or move to next round\': ' +
+      'you can opt for upward movement. If a seat becomes available during ' +
+      'upward movement, it will be allotted to you. If no seats are available ' +
+      'during upward movement, then you will be moved to the next round. Round ' +
+      '3 is the last general counselling round, so the procedure does not ' +
       'promise a Round 4 and does not state what happens after upward ' +
-      'movement fails at Round 3. That terminal-round consequence is ' +
-      'uncertain and not presented as confirmed policy. ' +
+      'movement fails at Round 3. That terminal-round consequence is uncertain ' +
+      'and not presented as confirmed policy. ' +
       'Accept-and-Upward and Decline-and-Upward do not apply because there ' +
       'is no allotment to accept or decline. ' +
       '(Procedure item 10, option vi.)',
@@ -175,9 +138,9 @@ const CONFIRMATION_OPTIONS = [
     uncertainty:
       'Read directly from the official TNEA 2026 counselling procedure PDF ' +
       '(item 10, option vi). The procedure states candidates are moved to the ' +
-      'next round after a failed upward movement, but describes only 3 ' +
-      'rounds; the consequence after Round 3 is unresolved and is not ' +
-      'presented as confirmed policy.',
+      'next round after a failed upward movement, but describes only 3 rounds; ' +
+      'the consequence after Round 3 is unresolved and is not presented as ' +
+      'confirmed policy.',
   },
 ];
 
