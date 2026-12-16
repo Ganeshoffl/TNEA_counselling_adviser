@@ -35,20 +35,25 @@ const CONFIRMATION_OPTIONS = [
     applicable_states: [STATE_HAS_ALLOTMENT],
     round_constraints: ['any_published_round', 'requires_choice_order'],
     consequence:
-      'You accept the allotted seat but wait for a higher choice. You are ' +
-      'given a tentative allotment order and must report to the nearest TFC ' +
-      'on or before the date specified in the allotment order. ' +
-      'The previously allotted choice is retained only if you satisfy the ' +
-      'applicable reporting and fee-payment requirements. ' +
-      'Under procedure item 11, eligible candidates under the Government- school ' +
-      '7.5% preferential treatment, First Generation Graduate scholarship scheme, ' +
-      'and PMSS must report as required but need not pay the applicable fees. ' +
-      'Procedure item 10 requires confirmation within 2 days from the date of ' +
-      'allotment. Failure to confirm can result in loss of the allotted seat. ' +
-      'Round 3 is the last general counselling round, so no further general ' +
-      'round is guaranteed. Only choices ranked above your current allotment in ' +
-      'your choice order are eligible for upward movement. ' +
-      '(Procedure item 10, option ii; item 11.)',
+      'Procedure item 10: the candidate must confirm the seat within 2 days ' +
+      'from the date of allotment. Non-confirmation of the allotted seat by ' +
+      'the candidate will lead to loss of his/her seat and the candidate will ' +
+      'be moved to the next round. You accept the allotted seat but wait for ' +
+      'a higher choice. You are given a tentative allotment order and must ' +
+      'report to the nearest TFC on or before the date specified in the ' +
+      'allotment order and pay the necessary fees for upward movement and ' +
+      'confirmation of the previous allotment. Under procedure item 11, ' +
+      'candidates eligible under the Government school 7.5% preferential ' +
+      'treatment, First Generation graduate scholarship scheme, and PMSS must ' +
+      'necessarily report to the colleges for admission but need not pay ' +
+      'necessary fees. The previously allotted choice is retained only if you ' +
+      'report and pay the necessary fee (\'as he/she has paid the necessary ' +
+      'fee in the TFC\'). Non-reporting and non-payment of fees will be ' +
+      'considered as not willing to join: the allotment order will be ' +
+      'cancelled, you will lose the allotted seat, and you will not be ' +
+      'considered for further rounds of counselling. Only choices ranked ' +
+      'above your current allotment in your choice order can be reached ' +
+      'through upward movement. (Procedure item 10, option ii.)',
     source: SOURCE,
     uncertainty:
       'Retention of the previous allotment depends on satisfying the applicable ' +
@@ -63,11 +68,11 @@ const CONFIRMATION_OPTIONS = [
       'You decline your allotted seat and wait for a higher choice. If you ' +
       'are unable to get your preferred allotment in upward movement, the ' +
       'official procedure moves you to the next round without the declined ' +
-      'seat. Round 3 is the last general counselling round; the procedure does ' +
-      'not state what happens after a declined seat at Round 3, and that ' +
-      'terminal-round consequence is uncertain and not presented as confirmed ' +
-      'policy. The downside is real: you may end up with a weaker college or ' +
-      'none. ' +
+      'seat. Counselling is conducted online in 3 rounds (item 7), so there is ' +
+      'no general next round after Round 3; the procedure does not state what ' +
+      'happens after a declined seat at Round 3, and that terminal-round ' +
+      'consequence is uncertain and not presented as confirmed policy. The ' +
+      'downside is real: you may end up with a weaker college or none. ' +
       '(Procedure item 10, option iii.)',
     source: SOURCE,
     uncertainty:
@@ -126,11 +131,12 @@ const CONFIRMATION_OPTIONS = [
       'decline. The official no-seat option is \'Upward or move to next round\': ' +
       'you can opt for upward movement. If a seat becomes available during ' +
       'upward movement, it will be allotted to you. If no seats are available ' +
-      'during upward movement, then you will be moved to the next round. Round ' +
-      '3 is the last general counselling round, so the procedure does not ' +
-      'promise a Round 4 and does not state what happens after upward ' +
-      'movement fails at Round 3. That terminal-round consequence is uncertain ' +
-      'and not presented as confirmed policy. ' +
+      'during upward movement, then you will be moved to the next round. Counselling ' +
+      'is conducted online in 3 rounds (item 7); Round 3 is the last general ' +
+      'counselling round, so the procedure does not promise a Round 4 and ' +
+      'does not state what happens after upward movement fails at Round 3. ' +
+      'That terminal-round consequence is uncertain and not presented as confirmed ' +
+      'policy. ' +
       'Accept-and-Upward and Decline-and-Upward do not apply because there ' +
       'is no allotment to accept or decline. ' +
       '(Procedure item 10, option vi.)',

@@ -335,7 +335,7 @@ To run with no server, the engine had to be ported to JavaScript. The Python
 implementation is kept because it backs the documented API. Two implementations of the
 same logic is a real maintenance risk, so it is converted into a guarded invariant:
 
-`scripts/verify_parity.sh` runs **both** engines over ten student profiles and asserts the
+`scripts/verify_parity.sh` runs **both** engines over 17 student profiles and asserts the
 output is identical — every score, probability, option ordering, verdict and sentence.
 Floats are compared to 1e-9; everything else must match exactly. It currently agrees across
 **3,249 scored candidates and 196 ranked options**, and it runs in CI on every push.
