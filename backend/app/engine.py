@@ -81,14 +81,14 @@ MODE_DEFINITIONS = {
         "objective": "Highest college quality among seats you are very likely to actually get.",
         "tnea_mechanism": "Accept and Upward",
         "downside": (
-            "Conditional. Under Accept and Upward the previously allotted seat is "
-            "retained only if the candidate reports to the TFC and pays the "
-            "necessary fee; under procedure item 11, candidates eligible under "
-            "the Government school 7.5% preferential treatment, First Generation "
-            "graduate scholarship scheme, and PMSS must necessarily report to the "
-            "colleges for admission but need not pay necessary fees; non-reporting "
-            "or non-payment cancels the allotment and the candidate loses the seat "
-            "and is not considered for further rounds."
+            "Conditional. Under Accept and Upward, the allotted seat is retained "
+            "only if the candidate reports to the TFC and pays any fee due; under "
+            "procedure item 11, candidates eligible under the Government school "
+            "7.5% preferential treatment, First Generation graduate scholarship "
+            "scheme, and PMSS report but need not pay necessary fees. "
+            "Non-reporting, or non-payment where fees are payable, cancels the "
+            "allotment and the candidate loses the seat and is not considered for "
+            "further rounds."
         ),
     },
     "optimal": {
@@ -99,12 +99,9 @@ MODE_DEFINITIONS = {
         "downside": (
             "Conditional. Still pursued through Accept and Upward, so a failed "
             "upgrade leaves you with your current seat only if you have reported "
-            "and paid the necessary fee at the TFC; under procedure item 11, "
-            "candidates eligible under the Government school 7.5% preferential "
-            "treatment, First Generation graduate scholarship scheme, and PMSS must "
-            "necessarily report to the colleges for admission but need not pay "
-            "necessary fees; otherwise the allotment is cancelled and you lose "
-            "the seat."
+            "and paid any fee due; under procedure item 11, eligible candidates "
+            "report but need not pay necessary fees; otherwise the allotment is "
+            "cancelled and you lose the seat."
         ),
     },
     "risk": {

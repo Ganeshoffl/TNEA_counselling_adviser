@@ -115,10 +115,9 @@ export default function App() {
                 <li>
                   <strong style={{ color: 'var(--optimal)' }}>Optimal</strong> — best expected value,
                   also through <em>Accept and Upward</em>. Retention is
-                  conditional on TFC reporting and fee payment, as above. Under
-                  procedure item 11, candidates eligible under the Government
-                  school 7.5% preferential treatment, First Generation graduate
-                  scholarship scheme, and PMSS need not pay necessary fees.
+                  conditional on TFC reporting and payment of any fee due; under
+                  procedure item 11 eligible candidates report but need not pay
+                  necessary fees.
                 </li>
                 <li>
                   <strong style={{ color: 'var(--risk)' }}>Risk</strong> — high-quality stretch

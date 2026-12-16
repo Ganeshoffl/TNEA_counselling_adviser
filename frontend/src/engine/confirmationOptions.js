@@ -61,9 +61,12 @@ const CONFIRMATION_OPTIONS = [
       'through upward movement. (Procedure item 10, option ii.)',
     source: SOURCE,
     uncertainty:
-      'Retention of the previous allotment depends on reporting and payment of ' +
-      'any fee due; under procedure item 11 eligible candidates report but need ' +
-      'not pay necessary fees. Not automatic.',
+      'Read directly from the official TNEA 2026 counselling procedure PDF ' +
+      '(item 10, option ii). The procedure names no specific deadline date or ' +
+      'fee amount; those are stated in the candidate\'s own allotment order. ' +
+      'Retention of the previous allotment is conditional on reporting and ' +
+      'payment of any fee due; under procedure item 11 eligible candidates ' +
+      'report but need not pay necessary fees. Not automatic.',
   },
   {
     id: 'decline_and_upward',

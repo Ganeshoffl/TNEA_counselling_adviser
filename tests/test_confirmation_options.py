@@ -16,6 +16,7 @@ Run with:  python -m pytest tests/test_confirmation_options.py -v
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -35,7 +36,7 @@ from app.confirmation_options import (
     requires_choice_order,
     validate_option_fields,
 )
-from app.engine import NO_ALLOTMENT_MECHANISM
+from app.engine import MODE_DEFINITIONS, NO_ALLOTMENT_MECHANISM
 
 EXPECTED_IDS = [
     "accept_and_join",
@@ -307,9 +308,11 @@ def _normalize(opt):
         "applicable_states": sorted(opt["applicable_states"]),
         "round_constraints": sorted(opt["round_constraints"]),
         "consequence": " ".join(opt["consequence"].split()),
+        "uncertainty": " ".join(opt["uncertainty"].split()),
         "source_url": opt["source"]["url"],
         "source_year": opt["source"]["year"],
         "source_label": opt["source"]["label"],
+        "source_note": " ".join(opt["source"]["note"].split()),
     }
 
 
@@ -323,6 +326,68 @@ def test_confirmation_options_match_javascript_semantically():
         "Python and JavaScript confirmation-option modules differ semantically: "
         f"python={py} js={js}"
     )
+
+
+def test_safe_downside_is_exemption_aware():
+    downside = MODE_DEFINITIONS["safe"]["downside"]
+    assert "item 11" in downside
+    assert "need not pay necessary fees" in downside
+    assert "pays any fee due" in downside
+
+
+def test_optimal_downside_is_exemption_aware():
+    downside = MODE_DEFINITIONS["optimal"]["downside"]
+    assert "item 11" in downside
+    assert "need not pay necessary fees" in downside
+    assert "paid any fee due" in downside
+
+
+def test_app_jsx_optimal_guidance_is_exemption_aware():
+    app_path = ROOT / "frontend" / "src" / "App.jsx"
+    text = app_path.read_text(encoding="utf-8")
+    m = re.search(
+        r"<strong style=\{\{ color: 'var\(--optimal\)' \}\}>Optimal</strong>.*?</li>",
+        text,
+        re.DOTALL,
+    )
+    assert m, "Optimal bullet not found in App.jsx"
+    bullet = " ".join(m.group(0).split())
+    assert "item 11" in bullet, "Optimal guidance missing item-11 exemption"
+    assert "need not pay necessary fees" in bullet, "Optimal guidance missing exemption clause"
+    assert "payment of any fee due" in bullet, "Optimal guidance missing fee-due condition"
+
+
+def test_reporting_remains_mandatory_where_required():
+    join = get_option("accept_and_join")["consequence"]
+    assert "report to the college" in join
+    assert "payment of fees" in join
+    assert "item 11" in join
+    assert "need not pay necessary fees" in join
+    upward = get_option("accept_and_upward")["consequence"]
+    assert "report to the TFC" in upward
+    assert "item 11" in upward
+    assert "need not pay necessary fees" in upward
+
+
+def test_confirmation_options_negative_parity_detects_altered_uncertainty():
+    js_opts = _js_options()
+    if js_opts is None:
+        pytest.skip("node is not available for cross-language comparison")
+    py = [_normalize(o) for o in CONFIRMATION_OPTIONS]
+    js = [_normalize(o) for o in js_opts]
+    assert py == js  # baseline parity holds first
+
+    # Mutate one JS uncertainty in memory — parity comparison must fail.
+    mutated = [dict(o) for o in js_opts]
+    mutated[0]["uncertainty"] = "deliberately altered uncertainty text"
+    js_mutated = [_normalize(o) for o in mutated]
+    assert py != js_mutated
+
+    # Mutate one source.note in memory — parity comparison must fail.
+    mutated2 = [dict(o) for o in js_opts]
+    mutated2[0]["source"] = dict(mutated2[0]["source"], note="deliberately altered note")
+    js_mutated2 = [_normalize(o) for o in mutated2]
+    assert py != js_mutated2
 
 
 def test_all_options_cite_the_verified_2026_procedure():
