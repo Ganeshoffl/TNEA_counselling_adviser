@@ -361,6 +361,112 @@ def test_h4_unknown_college_code():
 
 
 # ---------------------------------------------------------------------------
+# H4b: Unknown college codes in choice_order -> HTTP 422
+# ---------------------------------------------------------------------------
+
+def _api_recommend(**kw):
+    """POST /api/recommend via TestClient with sensible defaults."""
+    defaults = {
+        "cutoff_mark": 170.0,
+        "rank": 60000,
+        "community": "MBC",
+        "current_round": 2,
+        "current_college_code": None,
+        "current_branch_code": None,
+        "choice_order": None,
+        "branches": None,
+        "limit": 10,
+    }
+    defaults.update(kw)
+    return _CLIENT.post("/api/recommend", json=defaults)
+
+
+def test_h4b_api_rejects_unknown_current_college_code():
+    r = _api_recommend(current_college_code=9999, current_branch_code="CS")
+    assert r.status_code == 422, r.text
+    body = r.json()
+    assert "9999" in body["detail"]
+    assert "official TNEA 2026 general academic list" in body["detail"]
+
+
+def test_h4c_api_rejects_unknown_choice_order_college_code():
+    r = _api_recommend(choice_order=[{"college_code": 9999, "branch_code": "CS"}])
+    assert r.status_code == 422, r.text
+    body = r.json()
+    assert "9999" in body["detail"]
+    assert "choice order" in body["detail"]
+    assert "official TNEA 2026 general academic list" in body["detail"]
+
+
+def test_h4d_api_rejects_mixed_valid_and_unknown_choice_order():
+    r = _api_recommend(
+        choice_order=[
+            {"college_code": 2006, "branch_code": "CS"},
+            {"college_code": 9999, "branch_code": "CS"},
+        ]
+    )
+    assert r.status_code == 422, r.text
+    body = r.json()
+    assert "9999" in body["detail"]
+    assert "choice order" in body["detail"]
+
+
+def test_h4e_api_accepts_valid_official_college_codes():
+    r = _api_recommend(
+        current_college_code=2006,
+        current_branch_code="CS",
+        choice_order=[{"college_code": 2006, "branch_code": "CS"}],
+    )
+    assert r.status_code == 200, r.text
+
+
+def test_h4f_api_accepts_valid_but_unscorable_college_1013():
+    r = _api_recommend(choice_order=[{"college_code": 1013, "branch_code": "CS"}])
+    assert r.status_code == 200, r.text
+
+
+def test_h4g_api_preserves_missing_choice_order():
+    # choice_order key absent entirely from request body.
+    defaults = {
+        "cutoff_mark": 170.0,
+        "rank": 60000,
+        "community": "MBC",
+        "current_round": 2,
+        "current_college_code": None,
+        "current_branch_code": None,
+        "branches": None,
+        "limit": 10,
+    }
+    r = _CLIENT.post("/api/recommend", json=defaults)
+    assert r.status_code == 200, r.text
+
+
+def test_h4h_api_preserves_null_choice_order():
+    r = _api_recommend(choice_order=None)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["input"]["choice_order"] is None
+
+
+def test_h4i_api_preserves_empty_choice_order():
+    r = _api_recommend(choice_order=[])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["input"]["choice_order"] == []
+
+
+def test_h4j_api_preserves_no_allotment_request():
+    r = _api_recommend(
+        current_college_code=None,
+        current_branch_code=None,
+        choice_order=[],
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["current_allotment"] is None
+
+
+# ---------------------------------------------------------------------------
 # Data invariants
 # ---------------------------------------------------------------------------
 

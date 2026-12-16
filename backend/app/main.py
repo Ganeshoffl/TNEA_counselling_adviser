@@ -44,6 +44,21 @@ def _validate_current_college_code(code: int | None) -> None:
         )
 
 
+def _validate_choice_order_college_codes(choice_order: list | None) -> None:
+    """Reject choice-order entries referencing college codes not in the official TNEA 2026 list."""
+    if choice_order is None:
+        return
+    for pref in choice_order:
+        if pref.college_code not in VALID_COLLEGE_CODES:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"College code {pref.college_code} in choice order is not in "
+                    "the official TNEA 2026 general academic list."
+                ),
+            )
+
+
 app = FastAPI(
     title="TNEA Counselling Advisor",
     version="1.0.0",
@@ -202,6 +217,7 @@ def college_detail(college_code: int) -> dict[str, Any]:
 
 @app.post("/api/recommend")
 def recommend_endpoint(payload: RecommendRequest) -> dict[str, Any]:
+    _validate_choice_order_college_codes(payload.choice_order)
     _validate_current_college_code(payload.current_college_code)
     choice_order = (
         [(p.college_code, p.branch_code) for p in payload.choice_order]
