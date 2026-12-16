@@ -10,14 +10,17 @@ A candidate holding an allotment has five official confirmation options; a sixth
 ("Upward or move to next round") applies only when no seat was allotted from the
 choices.
 
-  Accept and Upward   The candidate pays the fee at a TFC and waits for a higher
-                      choice. The previously allotted choice is retained only if
-                      the candidate reports to the TFC and pays the necessary fee
-                      ("as he/she has paid the necessary fee in the TFC").
+  Accept and Upward   The candidate reports to the TFC and pays the necessary fee
+                      ('as he/she has paid the necessary fee in the TFC'), then waits
+                      for a higher choice. Under procedure item 11, candidates eligible
+                      under the Government school 7.5% preferential treatment,
+                      First Generation graduate scholarship scheme, and PMSS must
+                      necessarily report but need not pay necessary fees. The
+                      previously allotted choice is retained only if the candidate
+                      reports and pays any fee due (unless exempt under item 11).
                       Non-reporting or non-payment cancels the allotment and the
                       candidate loses the seat and is not considered for further
-                      rounds. The floor is therefore conditional, not automatic.
-                      Only choices ranked above the current allotment in the choice
+                      rounds. Only choices ranked above the current allotment in the choice
                       order can be reached through upward movement.
 
   Decline and Upward  The candidate declines the allotted seat and waits for a
@@ -33,8 +36,8 @@ choices.
 
 So:
   SAFE    -> high-probability upgrades pursued through Accept and Upward, where the
-             existing seat is retained only if the TFC fee is paid and reporting is
-             completed (conditional floor).
+             existing seat is retained only if reporting is completed and any fee due
+             is paid (unless exempt under item 11) (conditional floor).
   OPTIMAL -> best expected value, again through Accept and Upward.
   RISK    -> high-quality, low-probability targets that in practice require giving
              up the current seat, with the downside stated explicitly. At Round 3
@@ -290,8 +293,9 @@ def _expected_value(mode: str, target_quality: float, probability: float, curren
             "fallback_quality": round(fallback, 2),
             "explanation": (
                 "Under Accept and Upward, a failed upgrade keeps your current seat "
-                "only if you report to the TFC and pay the necessary fee; otherwise "
-                "the allotment is cancelled and you lose the seat."
+                "only if you report to the TFC and pay any fee due; under procedure "
+                "item 11, eligible candidates report but need not pay necessary "
+                "fees; otherwise the allotment is cancelled and you lose the seat."
             ),
         }
     # Risk: declining forfeits the seat, so the fallback is genuinely worse and is
@@ -558,9 +562,10 @@ def _verdict(
             f"{best['college_name']} scores {target_quality:.1f} against your current "
             f"{current_quality:.1f}, a gain of {uplift:.1f} points, with an estimated "
             f"{probability:.0%} chance. Under Accept and Upward your existing "
-            f"allotment is retained only if you report to the TFC and pay the "
-            f"necessary fee; non-reporting or non-payment cancels the allotment and "
-            f"you lose the seat."
+            f"allotment is retained only if you report to the TFC and pay any fee "
+            f"due; under procedure item 11, eligible candidates report but need not "
+            f"pay necessary fees; non-reporting or non-payment cancels the allotment "
+            f"and you lose the seat."
         ),
     }
 

@@ -161,6 +161,34 @@ test('accept_and_upward floor is conditional', () => {
   assertStrict.ok(c.includes('choices ranked') && c.includes('above your current allotment'))
 })
 
+test('accept_and_upward mentions item 11 exemption', () => {
+  const c = getOption('accept_and_upward').consequence
+  // Procedure item 11 fee exemptions must be stated alongside the fee rule.
+  assertStrict.ok(c.includes('item 11'))
+  assertStrict.ok(c.includes('need not pay necessary fees'))
+})
+
+test('retention statement is exemption aware', () => {
+  const opt = getOption('accept_and_upward')
+  const c = opt.consequence
+  const u = opt.uncertainty
+  // Retention must not imply unconditional payment: the exemption coexists with
+  // the retention condition.
+  assertStrict.ok(c.includes('retained only if you'))
+  assertStrict.ok(c.includes('need not pay necessary fees'))
+  // Uncertainty field must be exemption-aware.
+  assertStrict.ok(u.includes('item 11'))
+  assertStrict.ok(u.includes('need not pay'))
+})
+
+const CANONICAL_SOURCE_NOTE = 'Official TNEA counselling-procedure document in force for the 2026 admission cycle (static.tneaonline.org). Its body states \'TNEA 2026 - Online Counselling Procedure\'; the source filename retains \'2024\' as the base procedure revision, which does not reflect the content year. The PDF was read directly and item-10 confirmation-option clauses are quoted verbatim in the option consequences. Counselling is conducted online in 3 rounds (item 7). Round 3 is the last general counselling round; the procedure does not state what happens after a declined seat or a failed upward movement at Round 3, so that terminal-round consequence is uncertain and is not presented as confirmed policy. The 2026 Information Brochure (https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf) corroborates the six options.'
+
+test('confirmation options source notes match canonical', () => {
+  for (const opt of CONFIRMATION_OPTIONS) {
+    assertStrict.strictEqual(opt.source.note, CANONICAL_SOURCE_NOTE, `${opt.id}: source note not canonical`)
+  }
+})
+
 test('accept_and_upward requires choice order', () => {
   const opt = getOption('accept_and_upward')
   assertStrict.ok(

@@ -5,7 +5,7 @@ const SOURCE = {
   url: 'https://static.tneaonline.org/docs/8_TNEA_2024_Counselling_procedure_2026.pdf',
   year: 2026,
   label: 'TNEA counselling procedure (DoTE, Tamil Nadu)',
-  note: 'Official TNEA counselling-procedure document in force for the 2026 admission cycle (static.tneaonline.org). Its body states "TNEA 2026 - Online counselling procedure". The PDF was read directly and its item-10 confirmation-option clauses are quoted verbatim in the option consequences below. Counselling is conducted online in 3 rounds (item 7); the procedure does not special-case Round 3 and does not state the terminal-round consequence of a declined seat, so that consequence is marked uncertain. The 2026 Information Brochure (https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf) corroborates the six options.'
+  note: 'Official TNEA counselling-procedure document in force for the 2026 admission cycle (static.tneaonline.org). Its body states \'TNEA 2026 - Online Counselling Procedure\'; the source filename retains \'2024\' as the base procedure revision, which does not reflect the content year. The PDF was read directly and item-10 confirmation-option clauses are quoted verbatim in the option consequences. Counselling is conducted online in 3 rounds (item 7). Round 3 is the last general counselling round; the procedure does not state what happens after a declined seat or a failed upward movement at Round 3, so that terminal-round consequence is uncertain and is not presented as confirmed policy. The 2026 Information Brochure (https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf) corroborates the six options.'
 };
 
 const CONFIRMATION_OPTIONS = [
@@ -18,8 +18,12 @@ const CONFIRMATION_OPTIONS = [
       'You accept the allotted seat and confirm you will join the college. ' +
       'You must download the provisional allotment order and report to the ' +
       'college on or before the date specified in the allotment order for ' +
-      'admission, including payment of fees. Non-reporting and non-payment of ' +
-      'fees will be considered as not willing to join: the allotment order ' +
+      'admission, including payment of fees. Under procedure item 11, ' +
+      'candidates eligible under the Government school 7.5% preferential ' +
+      'treatment, First Generation graduate scholarship scheme, and PMSS ' +
+      'must necessarily report but need not pay necessary fees. ' +
+      'Non-reporting and non-payment of fees will be considered as not ' +
+      'willing to join: the allotment order ' +
       'will be cancelled, you will lose the allotted seat, and you will not ' +
       'be considered for further rounds of counselling. ' +
       '(Procedure item 10, option i.)',
@@ -47,17 +51,19 @@ const CONFIRMATION_OPTIONS = [
       'treatment, First Generation graduate scholarship scheme, and PMSS must ' +
       'necessarily report to the colleges for admission but need not pay ' +
       'necessary fees. The previously allotted choice is retained only if you ' +
-      'report and pay the necessary fee (\'as he/she has paid the necessary ' +
-      'fee in the TFC\'). Non-reporting and non-payment of fees will be ' +
-      'considered as not willing to join: the allotment order will be ' +
-      'cancelled, you will lose the allotted seat, and you will not be ' +
-      'considered for further rounds of counselling. Only choices ranked ' +
+      'report to the TFC and pay any fee due; under item 11 eligible ' +
+      'candidates report but pay no fee. Non-reporting, or non-payment where ' +
+      'fees are payable, will be considered as not willing to join: the ' +
+      'allotment order will be cancelled, you will lose the allotted seat, ' +
+      'and you will not be considered for further rounds of counselling. ' +
+      'Only choices ranked ' +
       'above your current allotment in your choice order can be reached ' +
       'through upward movement. (Procedure item 10, option ii.)',
     source: SOURCE,
     uncertainty:
-      'Retention of the previous allotment depends on satisfying the applicable ' +
-      'reporting and fee requirements, including any official fee exemptions.',
+      'Retention of the previous allotment depends on reporting and payment of ' +
+      'any fee due; under procedure item 11 eligible candidates report but need ' +
+      'not pay necessary fees. Not automatic.',
   },
   {
     id: 'decline_and_upward',

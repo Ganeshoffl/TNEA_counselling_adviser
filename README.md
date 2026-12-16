@@ -105,9 +105,12 @@ This tool's **Safe / Optimal / Risk / Stay** outputs are *advisory recommendatio
 not official TNEA confirmation actions. They model what the official options imply, so
 they are described here as "advisory route" rather than an official option name:
 
-**Accept and Upward** — pay the fee at a TFC and wait for a *higher* choice. The
-previously allotted choice is retained **only if** the candidate reports to the TFC
-and pays the necessary fee (*"as he/she has paid the necessary fee in the TFC"*).
+**Accept and Upward** — the candidate reports to the TFC and pays any fee due, then
+waits for a *higher* choice (*"as he/she has paid the necessary fee in the TFC"*).
+Under procedure item 11, candidates eligible under the Government school 7.5%
+preferential treatment, First Generation graduate scholarship scheme, and PMSS must
+report but need not pay necessary fees. The previously allotted choice is retained
+only if the candidate reports and pays any fee due (unless exempt under item 11).
 Non-reporting or non-payment cancels the allotment and the candidate loses the seat
 and is not considered for further rounds. Only choices ranked above the current
 allotment in the choice order can be reached through upward movement. Because the
@@ -123,8 +126,8 @@ Hence:
 
 | Mode | Probability band | Advisory route | Downside |
 |---|---|---|---|
-| **Safe** | ≥ 80% | Accept and Upward | Conditional — the current seat is a floor only if the TFC fee is paid and reporting is completed |
-| **Optimal** | 45–80% | Accept and Upward | Conditional — same protection, dependent on fee payment and reporting |
+| **Safe** | ≥ 80% | Accept and Upward | Conditional — reporting plus any fee due (unless exempt under item 11) |
+| **Optimal** | 45–80% | Accept and Upward | Conditional — reporting plus any fee due (unless exempt under item 11) |
 | **Risk** | 12–45% | Decline and Upward | **Real** — declining forfeits the seat; if the upgrade does not arrive the candidate may end up with a weaker college or none |
 
 Expected value is computed with the correct fallback for each route: for Safe and Optimal

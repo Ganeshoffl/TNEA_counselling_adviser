@@ -106,11 +106,11 @@ export default function App() {
                   through <em>Accept and Upward</em>. Retention of your current
                   seat is conditional: under Accept and Upward the previously
                   allotted choice is kept only if you report to the TFC and pay
-                  the necessary fee; under procedure item 11, candidates eligible
-                  under the Government school 7.5% preferential treatment, First
-                  Generation graduate scholarship scheme, and PMSS need not pay
-                  necessary fees; otherwise the allotment is cancelled and you
-                  lose the seat.
+                  any fee due; under procedure item 11, candidates eligible under
+                  the Government school 7.5% preferential treatment, First
+                  Generation graduate scholarship scheme, and PMSS report but need
+                  not pay necessary fees; otherwise the allotment is cancelled and
+                  you lose the seat.
                 </li>
                 <li>
                   <strong style={{ color: 'var(--optimal)' }}>Optimal</strong> — best expected value,

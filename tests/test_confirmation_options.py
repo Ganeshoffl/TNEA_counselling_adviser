@@ -166,6 +166,53 @@ def test_accept_and_upward_floor_is_conditional():
     assert "choices ranked" in c and "above your current allotment" in c
 
 
+def test_accept_and_upward_mentions_item_11_exemption():
+    opt = get_option("accept_and_upward")
+    c = opt["consequence"]
+    # Procedure item 11 fee exemptions must be stated alongside the fee rule.
+    assert "item 11" in c
+    assert "need not pay necessary fees" in c
+
+
+def test_retention_statement_is_exemption_aware():
+    opt = get_option("accept_and_upward")
+    c = opt["consequence"]
+    u = opt["uncertainty"]
+    # Retention must not imply unconditional payment: the exemption coexists with
+    # the retention condition.
+    assert "retained only if you" in c
+    assert "need not pay necessary fees" in c
+    # Uncertainty field must be exemption-aware.
+    assert "item 11" in u
+    assert "need not pay" in u
+
+
+CANONICAL_SOURCE_NOTE = (
+    "Official TNEA counselling-procedure document in force for the 2026 "
+    "admission cycle (static.tneaonline.org). Its body states 'TNEA 2026 - "
+    "Online Counselling Procedure'; the source filename retains '2024' as "
+    "the base procedure revision, which does not reflect the content year. "
+    "The PDF was read directly and item-10 confirmation-option clauses are "
+    "quoted verbatim in the option consequences. Counselling is conducted "
+    "online in 3 rounds (item 7). Round 3 is the last general counselling "
+    "round; the procedure does not state what happens after a declined seat "
+    "or a failed upward movement at Round 3, so that terminal-round "
+    "consequence is uncertain and is not presented as confirmed policy. The "
+    "2026 Information Brochure ("
+    "https://static.tneaonline.org/docs/2_Information_Brochure_2026.pdf) "
+    "corroborates the six options."
+)
+
+
+def test_confirmation_options_source_notes_match_canonical():
+    # All six options share one canonical, policy-faithful source note; this
+    # keeps the Python and JavaScript mirrors in metadata parity.
+    for opt in CONFIRMATION_OPTIONS:
+        assert opt["source"]["note"] == CANONICAL_SOURCE_NOTE, (
+            f"{opt['id']}: source note not canonical"
+        )
+
+
 def test_accept_and_upward_requires_choice_order():
     assert get_option("accept_and_upward")["round_constraints"].count(
         "requires_choice_order"

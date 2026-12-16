@@ -7,9 +7,10 @@
  * the confirmation-options module.
  *
  * Safe and Optimal rely on Accept and Upward: retention of the previously
- * allotted choice is conditional on the candidate reporting to the TFC and
- * paying the necessary fee; non-reporting or non-payment cancels the
- * allotment and the candidate loses the seat. Risk relies on declining, and
+ * allotted choice is conditional on reporting and payment of any fee due; under
+ * procedure item 11, eligible candidates report but need not pay necessary fees;
+ * non-reporting or non-payment cancels the allotment and the candidate loses
+ * the seat. Risk relies on declining, and
  * a failed upgrade moves the candidate to the next round without the seat.
  *
  * When a candidate has no current allotment, Accept and Upward / Decline and Upward
@@ -246,8 +247,9 @@ function expectedValue(mode, targetQuality, probability, currentQuality) {
       fallback_quality: pyRound(currentQuality, 2),
       explanation:
         'Under Accept and Upward, a failed upgrade keeps your current seat ' +
-        'only if you report to the TFC and pay the necessary fee; otherwise ' +
-        'the allotment is cancelled and you lose the seat.',
+        'only if you report to the TFC and pay any fee due; under procedure ' +
+        'item 11, eligible candidates report but need not pay necessary ' +
+        'fees; otherwise the allotment is cancelled and you lose the seat.',
     }
   }
   return {
@@ -525,8 +527,10 @@ function verdict(mode, picks, current, choiceOrder = null, currentRound = null) 
       `${best.college_name} scores ${pyFixed(targetQuality, 1)} against your current ` +
       `${pyFixed(currentQuality, 1)}, a gain of ${pyFixed(uplift, 1)} points, with an ` +
       `estimated ${pyPercent0(probability)} chance. Under Accept and Upward your existing ` +
-      'allotment is retained only if you report to the TFC and pay the necessary fee; ' +
-      'non-reporting or non-payment cancels the allotment and you lose the seat.',
+      'allotment is retained only if you report to the TFC and pay any fee due; ' +
+      'under procedure item 11, eligible candidates report but need not pay ' +
+      'necessary fees; non-reporting or non-payment cancels the allotment and ' +
+      'you lose the seat.',
   }
 }
 
